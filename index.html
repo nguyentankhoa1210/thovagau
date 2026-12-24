@@ -401,8 +401,9 @@
         </div>
 
         <div class="glass-card rounded-3xl p-5 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
-            <div>
+          <div class="flex items-start gap-3.5">
+            <img id="detailAlbumCover" src="" alt="Ảnh đại diện" class="hidden w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border border-white shadow shrink-0" />
+            <div class="min-w-0 flex-1">
               <h2 id="detailAlbumTitle" class="font-display font-bold text-2xl text-cocoa"></h2>
               <div class="flex flex-wrap items-center gap-3 text-xs text-cocoa-light mt-1.5">
                 <span id="detailAlbumDates" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-tulip-blue/30 text-cocoa font-semibold"></span>
@@ -622,6 +623,19 @@
           <label class="block text-xs font-semibold text-cocoa mb-1">Địa điểm</label>
           <input type="text" id="albumLocationInput" placeholder="VD: Đà Lạt, Lâm Đồng" class="w-full px-3.5 py-2 rounded-xl bg-white border border-cocoa-soft/70 text-sm text-cocoa focus:outline-none focus:border-tulip-blueDeep" />
         </div>
+        <div>
+          <label class="block text-xs font-semibold text-cocoa mb-1">Ảnh đại diện album (tùy chọn)</label>
+          <div class="flex items-center gap-3">
+            <img id="albumCoverPreviewImg" src="" alt="Ảnh đại diện album" class="hidden w-16 h-16 rounded-2xl object-cover border border-cocoa-soft/60 shrink-0 shadow-sm" />
+            <div class="flex-1 min-w-0 space-y-1">
+              <input type="file" id="albumCoverInput" accept="image/*" class="w-full text-xs text-cocoa-light file:mr-3 file:py-1.5 file:px-3.5 file:rounded-full file:border-0 file:bg-tulip-pink/45 file:text-cocoa file:font-semibold hover:file:bg-tulip-pink/75" />
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-[11px] text-cocoa-light">Nếu bỏ trống, web sẽ dùng ảnh đầu tiên trong album.</p>
+                <button type="button" id="clearAlbumCoverBtn" class="hidden text-[11px] text-rose-500 font-semibold hover:underline shrink-0">Bỏ ảnh đại diện</button>
+              </div>
+            </div>
+          </div>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-cocoa mb-1">🐻 Cảm nhận của QHCB</label>
@@ -702,9 +716,14 @@
           </div>
         </form>
         <div class="flex items-center justify-between pt-2 border-t border-cocoa-soft/40">
-          <button type="button" id="startEditCaptionBtn" class="text-xs font-semibold text-tulip-blueDeep hover:underline flex items-center gap-1">
-            <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Sửa caption
-          </button>
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" id="startEditCaptionBtn" class="text-xs font-semibold text-tulip-blueDeep hover:underline flex items-center gap-1">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Sửa caption
+            </button>
+            <button type="button" id="setAsAlbumCoverBtn" class="text-xs font-semibold text-tulip-pinkDeep hover:underline flex items-center gap-1">
+              <i data-lucide="image" class="w-3.5 h-3.5"></i> Đặt làm ảnh đại diện album
+            </button>
+          </div>
           <button type="button" id="deletePhotoBtn" class="text-xs font-semibold text-rose-500 hover:underline flex items-center gap-1">
             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Xóa ảnh
           </button>
@@ -1057,6 +1076,7 @@ create policy "Only authenticated couple access" on public.couple_spaces
       let activePrefPerson = 'dzindzin';
       let activeLightboxAlbumId = null;
       let activeLightboxPhotoId = null;
+      let clearAlbumCoverFlag = false;
       let pendingConfirmAction = null;
       let syncConfig = { url: '', key: '', spaceId: 'qhcb-dzindzin' };
       let syncPollTimer = null;
@@ -1771,6 +1791,14 @@ create policy "Only authenticated couple access" on public.couple_spaces
           listView.classList.add('hidden');
           detailView.classList.remove('hidden');
 
+          const detailCoverEl = document.getElementById('detailAlbumCover');
+          const detailCoverSrc = currentAlbum.coverImage || ((currentAlbum.photos && currentAlbum.photos.length > 0) ? currentAlbum.photos[0].image : '');
+          if (detailCoverSrc) {
+            detailCoverEl.src = detailCoverSrc;
+            detailCoverEl.classList.remove('hidden');
+          } else {
+            detailCoverEl.classList.add('hidden');
+          }
           document.getElementById('detailAlbumTitle').textContent = currentAlbum.title;
           document.getElementById('detailAlbumDates').textContent = '📅 ' + (formatDateRange(currentAlbum.startDate, currentAlbum.endDate) || 'Chưa rõ ngày');
           document.getElementById('detailAlbumLocation').textContent = currentAlbum.location ? ('📍 ' + currentAlbum.location) : '';
@@ -1819,7 +1847,7 @@ create policy "Only authenticated couple access" on public.couple_spaces
         }
 
         albumGrid.innerHTML = albums.map(function (a) {
-          const cover = (a.photos && a.photos.length > 0) ? a.photos[0].image : DEFAULT_COVER;
+          const cover = a.coverImage || ((a.photos && a.photos.length > 0) ? a.photos[0].image : DEFAULT_COVER);
           const count = (a.photos || []).length;
           const snippet = a.feelingDzindzin || a.feelingQhcb || 'Bấm để mở album, xem ảnh và cảm nhận của hai đứa 🌷';
           return '<article data-open-album-card="' + escapeHtml(a.id) + '" class="polaroid cursor-pointer flex flex-col">' +
@@ -1982,7 +2010,10 @@ create policy "Only authenticated couple access" on public.couple_spaces
       function openAlbumModal(editId) {
         document.getElementById('albumForm').reset();
         document.getElementById('albumInitialPreview').innerHTML = '';
+        clearAlbumCoverFlag = false;
         const initWrap = document.getElementById('albumInitialPhotosWrap');
+        const coverPrev = document.getElementById('albumCoverPreviewImg');
+        const clearBtn = document.getElementById('clearAlbumCoverBtn');
         if (editId) {
           const alb = (state.albums || []).find(function (a) { return a.id === editId; });
           if (!alb) return;
@@ -1994,6 +2025,14 @@ create policy "Only authenticated couple access" on public.couple_spaces
           document.getElementById('albumLocationInput').value = alb.location || '';
           document.getElementById('albumFeelingQhcbInput').value = alb.feelingQhcb || '';
           document.getElementById('albumFeelingDzinInput').value = alb.feelingDzindzin || '';
+          if (alb.coverImage) {
+            coverPrev.src = alb.coverImage;
+            coverPrev.classList.remove('hidden');
+            clearBtn.classList.remove('hidden');
+          } else {
+            coverPrev.classList.add('hidden');
+            clearBtn.classList.add('hidden');
+          }
           initWrap.classList.add('hidden');
         } else {
           document.getElementById('albumModalTitle').textContent = 'Tạo album chuyến đi mới';
@@ -2001,6 +2040,8 @@ create policy "Only authenticated couple access" on public.couple_spaces
           const todayIso = new Date().toISOString().slice(0, 10);
           document.getElementById('albumStartDateInput').value = todayIso;
           document.getElementById('albumEndDateInput').value = todayIso;
+          coverPrev.classList.add('hidden');
+          clearBtn.classList.add('hidden');
           initWrap.classList.remove('hidden');
         }
         openModal('albumModal');
@@ -2287,6 +2328,25 @@ create policy "Only authenticated couple access" on public.couple_spaces
           });
         });
 
+        document.getElementById('albumCoverInput').addEventListener('change', function (e) {
+          const file = e.target.files && e.target.files[0];
+          const prev = document.getElementById('albumCoverPreviewImg');
+          const clearBtn = document.getElementById('clearAlbumCoverBtn');
+          if (file) {
+            clearAlbumCoverFlag = false;
+            prev.src = URL.createObjectURL(file);
+            prev.classList.remove('hidden');
+            clearBtn.classList.remove('hidden');
+          }
+        });
+
+        document.getElementById('clearAlbumCoverBtn').addEventListener('click', function () {
+          clearAlbumCoverFlag = true;
+          document.getElementById('albumCoverInput').value = '';
+          document.getElementById('albumCoverPreviewImg').classList.add('hidden');
+          document.getElementById('clearAlbumCoverBtn').classList.add('hidden');
+        });
+
         document.getElementById('albumInitialPhotosInput').addEventListener('change', function (e) {
           const preview = document.getElementById('albumInitialPreview');
           preview.innerHTML = '';
@@ -2312,6 +2372,12 @@ create policy "Only authenticated couple access" on public.couple_spaces
             const feelingQhcb = document.getElementById('albumFeelingQhcbInput').value.trim();
             const feelingDzindzin = document.getElementById('albumFeelingDzinInput').value.trim();
 
+            const coverFileInput = document.getElementById('albumCoverInput');
+            let newCoverData = null;
+            if (coverFileInput.files && coverFileInput.files[0]) {
+              newCoverData = await compressImageFile(coverFileInput.files[0], 1200, 0.82);
+            }
+
             if (!Array.isArray(state.albums)) state.albums = [];
             if (editId) {
               const alb = state.albums.find(function (a) { return a.id === editId; });
@@ -2322,6 +2388,8 @@ create policy "Only authenticated couple access" on public.couple_spaces
                 alb.location = location;
                 alb.feelingQhcb = feelingQhcb;
                 alb.feelingDzindzin = feelingDzindzin;
+                if (newCoverData) alb.coverImage = newCoverData;
+                else if (clearAlbumCoverFlag) alb.coverImage = '';
               }
             } else {
               const files = Array.from(document.getElementById('albumInitialPhotosInput').files || []);
@@ -2345,6 +2413,7 @@ create policy "Only authenticated couple access" on public.couple_spaces
                 location: location,
                 feelingQhcb: feelingQhcb,
                 feelingDzindzin: feelingDzindzin,
+                coverImage: newCoverData || '',
                 photos: newPhotos
               });
               activeAlbumId = newId;
@@ -2446,6 +2515,15 @@ create policy "Only authenticated couple access" on public.couple_spaces
           openLightbox(alb.id, photo.id);
           showToast('Đã cập nhật caption ✏️');
         });
+        document.getElementById('setAsAlbumCoverBtn').addEventListener('click', async function () {
+          const alb = (state.albums || []).find(function (a) { return a.id === activeLightboxAlbumId; });
+          const photo = alb && (alb.photos || []).find(function (p) { return p.id === activeLightboxPhotoId; });
+          if (!alb || !photo) return;
+          alb.coverImage = photo.image;
+          await commitState();
+          showToast('Đã đặt làm ảnh đại diện cho album "' + alb.title + '" 🌷');
+        });
+
         document.getElementById('deletePhotoBtn').addEventListener('click', function () {
           const albId = activeLightboxAlbumId;
           const idToDel = activeLightboxPhotoId;
