@@ -860,7 +860,7 @@ grant select, insert, update on table public.couple_spaces to anon, authenticate
 
       function createInitialState() {
         return {
-          updatedAt: Date.now(),
+          updatedAt: 0,
           anniversaryDate: '',
           anniversaryTitle: 'Chờ ngày bắt đầu câu chuyện của hai đứa',
           coverImage: '',
@@ -935,7 +935,6 @@ grant select, insert, update on table public.couple_spaces to anon, authenticate
       }
 
       async function saveStateLocal() {
-        state.updatedAt = Date.now();
         try {
           const db = await openIDB();
           await new Promise(function (resolve, reject) {
@@ -1057,7 +1056,7 @@ grant select, insert, update on table public.couple_spaces to anon, authenticate
         if (!isCloudConfigured()) return;
         try {
           updateSyncUI('Đang tự động lưu...', 'bg-sky-400 animate-pulse');
-          const endpoint = sanitizeSupabaseUrl(syncConfig.url) + '/rest/v1/couple_spaces';
+          const endpoint = sanitizeSupabaseUrl(syncConfig.url) + '/rest/v1/couple_spaces?on_conflict=space_id';
           const res = await fetch(endpoint, {
             method: 'POST',
             headers: buildSupabaseHeaders(syncConfig.key, {
@@ -1082,14 +1081,17 @@ grant select, insert, update on table public.couple_spaces to anon, authenticate
         try {
           const endpoint = sanitizeSupabaseUrl(syncConfig.url) + '/rest/v1/couple_spaces?space_id=eq.' + encodeURIComponent(syncConfig.spaceId) + '&select=payload,updated_at';
           const res = await fetch(endpoint, {
+            cache: 'no-store',
             headers: buildSupabaseHeaders(syncConfig.key)
           });
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const rows = await res.json();
           if (Array.isArray(rows) && rows.length > 0 && rows[0].payload) {
             const remote = rows[0].payload;
-            if ((remote.updatedAt || 0) > (state.updatedAt || 0)) {
-              state = Object.assign(createInitialState(), remote);
+            const remoteTs = remote.updatedAt || 1;
+            const localTs = state.updatedAt || 0;
+            if (localTs === 0 || remoteTs > localTs) {
+              state = Object.assign(createInitialState(), remote, { updatedAt: remoteTs });
               await saveStateLocal();
               renderAll();
               if (!silent) showToast('Đã cập nhật dữ liệu mới nhất 🌷');
@@ -1122,6 +1124,7 @@ grant select, insert, update on table public.couple_spaces to anon, authenticate
       }
 
       async function commitState() {
+        state.updatedAt = Date.now();
         await saveStateLocal();
         renderAll();
         if (isCloudConfigured()) {
