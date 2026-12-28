@@ -622,6 +622,61 @@ main{
 .peek-opt small{display:block;font-size:11px;font-weight:700;color:var(--berry);margin-bottom:3px}
 .peek-opt:active{transform:scale(.98)}
 
+
+/* 4-button bar + Deck manager modal */
+#bar.four{grid-template-columns:repeat(4,1fr)}
+#bar.four button:not(#go){font-size:12px;padding:0 4px}
+.dm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.dm-head h2{font-size:20px;margin:0}
+.dm-count{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--pink-100);color:var(--berry)}
+.dm-form{
+  background:#fff;border:1.5px solid var(--pink-200);border-radius:16px;
+  padding:10px;margin-bottom:10px;text-align:left;display:grid;gap:7px;
+}
+.dm-form select,.dm-form input,.dm-form textarea,.dm-search{
+  width:100%;font:500 13px/1.35 'Be Vietnam Pro',sans-serif;
+  color:var(--ink);background:#fff9fc;border:1.5px solid #eddbe7;
+  border-radius:11px;padding:8px 10px;outline:none;
+}
+.dm-form select:focus,.dm-form input:focus,.dm-form textarea:focus,.dm-search:focus{
+  border-color:var(--pink-400);background:#fff;
+}
+.dm-form textarea{min-height:60px;resize:vertical}
+.dm-form-row{display:flex;gap:6px}
+.dm-form-row button{flex:1;min-height:38px;font-size:12.5px;border-radius:11px}
+.dm-save{background:linear-gradient(90deg,#f59cc2,#8ec1f8);color:#fff;font-weight:700}
+.dm-cancel{background:#f4eef6;color:var(--muted)}
+.dm-search{margin-bottom:7px;background:#fff}
+.dm-cats{display:flex;gap:5px;overflow-x:auto;padding-bottom:5px;margin-bottom:6px;scrollbar-width:none}
+.dm-cats::-webkit-scrollbar{display:none}
+.dm-cat{
+  flex:0 0 auto;min-height:30px;padding:3px 10px;border-radius:999px;
+  font-size:11px;font-weight:700;background:#f4eef6;color:var(--muted);
+  border:1.5px solid transparent;
+}
+.dm-cat.active{background:var(--pink-100);border-color:var(--pink-300);color:var(--berry)}
+.dm-list{
+  display:grid;gap:6px;max-height:34dvh;overflow-y:auto;
+  padding-right:2px;margin-bottom:11px;text-align:left;
+}
+.dm-item{
+  display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;
+  background:#fff;border:1.5px solid #f0e3ee;border-radius:13px;padding:8px 9px;
+}
+.dm-item .dm-itag{
+  display:inline-block;font-size:10px;font-weight:700;color:var(--berry);
+  background:var(--pink-100);padding:1px 7px;border-radius:999px;margin-bottom:3px;
+}
+.dm-item .dm-itxt{font-size:12.5px;line-height:1.35;color:var(--ink)}
+.dm-iacts{display:flex;gap:4px}
+.dm-ibtn{
+  width:34px;min-height:34px;padding:0;border-radius:10px;
+  background:#f5f0f7;border:1px solid #eadde9;font-size:14px;
+  display:grid;place-items:center;
+}
+.dm-ibtn.del{background:#fff0f3;border-color:#f8ccd7}
+.dm-empty{padding:18px 8px;text-align:center;font-size:12.5px;color:var(--muted)}
+
 [hidden]{display:none!important}
 </style>
 </head>
@@ -826,10 +881,11 @@ main{
     </div>
   </section>
 
-  <div id="bar">
+  <div id="bar" class="four">
     <button id="go">Rút bài</button>
     <button id="prev">Lá trước</button>
     <button id="mix">Xáo bài</button>
+    <button id="deckBtn">Bộ bài</button>
     <button id="rules">Luật chơi</button>
   </div>
 </main>
@@ -860,6 +916,7 @@ main{
     <p class="sub" style="margin-top:-2px;font-size:12px">⚠️ <b>Luật thú vị:</b> Hết sạch 5 lá hỗ trợ mà vẫn không muốn trả lời → phải thực hiện <b>1 yêu cầu của người kia</b> (người kia được +1 ♥).</p>
     <div class="sheet-actions">
       <button class="btn-main" id="toDraftBtn">Sang bước rút 5 lá hỗ trợ →</button>
+      <button class="btn-ghost" id="setupDeckBtn">✏️ Xem / Chỉnh sửa bộ bài</button>
     </div>
   </div>
 </div>
@@ -942,6 +999,38 @@ main{
     <h2 style="font-size:21px">Chọn 1 trong 2 câu</h2>
     <p class="sub" style="margin-bottom:8px">Chạm vào câu bạn muốn trả lời (câu còn lại sẽ được cất vào chồng).</p>
     <div class="peek-list" id="peekList"></div>
+  </div>
+</div>
+
+<!-- 7. Card Deck Manager Modal -->
+<div class="overlay" id="deckModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" style="text-align:left">
+    <div class="dm-head">
+      <h2>Quản lý bộ bài</h2>
+      <span class="dm-count" id="dmTotal">0 lá</span>
+    </div>
+    <div class="dm-form">
+      <select id="dmCatSel" aria-label="Chọn nhóm câu hỏi">
+        <option value="Khởi động">Khởi động</option>
+        <option value="Hiểu nhau">Hiểu nhau</option>
+        <option value="Gần hơn">Gần hơn</option>
+        <option value="Thử thách">Thử thách</option>
+        <option value="__custom__">+ Tự đặt nhóm mới...</option>
+      </select>
+      <input type="text" id="dmCatNew" placeholder="Tên nhóm mới..." hidden>
+      <textarea id="dmText" placeholder="Nhập nội dung câu hỏi hoặc thử thách..."></textarea>
+      <div class="dm-form-row">
+        <button type="button" class="dm-save" id="dmSaveBtn">+ Thêm thẻ mới</button>
+        <button type="button" class="dm-cancel" id="dmCancelBtn" hidden>Hủy sửa</button>
+      </div>
+    </div>
+    <input type="search" class="dm-search" id="dmSearch" placeholder="Tìm nhanh câu hỏi trong bộ bài...">
+    <div class="dm-cats" id="dmCats"></div>
+    <div class="dm-list" id="dmList"></div>
+    <div class="sheet-actions">
+      <button class="btn-main" id="dmDoneBtn">Xong &amp; quay lại</button>
+      <button class="btn-ghost" id="dmResetBtn">Khôi phục 57 lá mặc định</button>
+    </div>
   </div>
 </div>
 
@@ -1048,7 +1137,18 @@ const REWARDS=[
   'Một cái ôm thật chặt trong 15 giây!'
 ];
 
-const A=D.flatMap(d=>d[1].map(t=>[d[0],t])),N=A.length,$=i=>document.getElementById(i),K='bai-hen-v4',C=$('card'),
+const DK='bai-hen-deck-v1';
+const defaultCards=()=>D.flatMap(d=>d[1].map(t=>[d[0],t]));
+let A=defaultCards();
+try{
+  const savedDeck=JSON.parse(localStorage.getItem(DK));
+  if(Array.isArray(savedDeck)&&savedDeck.length>0&&savedDeck.every(x=>Array.isArray(x)&&x.length===2&&typeof x[0]==='string'&&typeof x[1]==='string')){
+    A=savedDeck;
+  }
+}catch(e){}
+let N=A.length;
+const saveDeck=()=>{try{localStorage.setItem(DK,JSON.stringify(A))}catch(e){}};
+const $=i=>document.getElementById(i),K='bai-hen-v6',C=$('card'),
  calm=matchMedia('(prefers-reduced-motion:reduce)');
 const mix=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
 const pickRand=arr=>arr[Math.floor(Math.random()*arr.length)];
@@ -1075,7 +1175,7 @@ let draftDeck=[],draftPicked=[],viewPow=0,truthTimer=null;
 
 try{
   const v=JSON.parse(localStorage.getItem(K));
-  if(v&&v.o&&v.o.length===N&&Array.isArray(v.scores)&&Array.isArray(v.pow)&&v.phase==='play'){
+  if(v&&Array.isArray(v.o)&&v.o.length===N&&v.o.every(i=>i>=0&&i<N)&&Array.isArray(v.scores)&&Array.isArray(v.pow)&&v.phase==='play'){
     s=v;
   }
 }catch(e){}
@@ -1568,6 +1668,138 @@ $('rules').onclick=()=>{$('rulesModal').hidden=false};
 $('rulesCloseBtn').onclick=()=>{$('rulesModal').hidden=true};
 $('rulesResetBtn').onclick=openSetup;
 $('winReplayBtn').onclick=openSetup;
+
+/* Deck Manager (Browse / Add / Edit / Delete cards) */
+let dmFilter='Tất cả',dmEditIdx=-1;
+const dmCatsList=()=>{
+  const base=['Khởi động','Hiểu nhau','Gần hơn','Thử thách'];
+  const extra=[...new Set(A.map(x=>x[0]))].filter(c=>!base.includes(c));
+  return [...base,...extra];
+};
+const syncCatSelect=()=>{
+  const sel=$('dmCatSel'),cur=sel.value;
+  sel.innerHTML=dmCatsList().map(c=>`<option value="${c.replace(/"/g,'&quot;')}">${c}</option>`).join('')+'<option value="__custom__">+ Tự đặt nhóm mới...</option>';
+  if(cur&&([...sel.options].some(o=>o.value===cur)))sel.value=cur;
+};
+const resetDmForm=()=>{
+  dmEditIdx=-1;
+  $('dmText').value='';
+  $('dmCatNew').value='';
+  $('dmCatNew').hidden=true;
+  $('dmSaveBtn').textContent='+ Thêm thẻ mới';
+  $('dmCancelBtn').hidden=true;
+};
+const renderDeckManager=()=>{
+  $('dmTotal').textContent=`${A.length} lá`;
+  syncCatSelect();
+  const cats=['Tất cả',...dmCatsList()];
+  if(!cats.includes(dmFilter))dmFilter='Tất cả';
+  const catWrap=$('dmCats');
+  catWrap.innerHTML='';
+  cats.forEach(c=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.className=`dm-cat${c===dmFilter?' active':''}`;
+    const cnt=c==='Tất cả'?A.length:A.filter(x=>x[0]===c).length;
+    b.textContent=`${c} (${cnt})`;
+    b.onclick=()=>{dmFilter=c;renderDeckManager()};
+    catWrap.append(b);
+  });
+  const kw=$('dmSearch').value.trim().toLowerCase();
+  const list=$('dmList');
+  list.innerHTML='';
+  const items=A.map((card,idx)=>({cat:card[0],txt:card[1],idx}))
+    .filter(x=>(dmFilter==='Tất cả'||x.cat===dmFilter)&&(!kw||x.txt.toLowerCase().includes(kw)||x.cat.toLowerCase().includes(kw)));
+  if(!items.length){
+    list.innerHTML='<div class="dm-empty">Không tìm thấy lá bài nào phù hợp.</div>';
+    return;
+  }
+  items.forEach(x=>{
+    const row=document.createElement('div');
+    row.className='dm-item';
+    row.innerHTML=`<div><span class="dm-itag"></span><div class="dm-itxt"></div></div><div class="dm-iacts"><button type="button" class="dm-ibtn" title="Sửa" aria-label="Sửa thẻ">✏️</button><button type="button" class="dm-ibtn del" title="Xóa" aria-label="Xóa thẻ">🗑️</button></div>`;
+    row.querySelector('.dm-itag').textContent=x.cat;
+    row.querySelector('.dm-itxt').textContent=x.txt;
+    row.querySelector('.dm-ibtn:not(.del)').onclick=()=>{
+      dmEditIdx=x.idx;
+      syncCatSelect();
+      $('dmCatSel').value=x.cat;
+      $('dmCatNew').hidden=true;
+      $('dmText').value=x.txt;
+      $('dmSaveBtn').textContent='Lưu chỉnh sửa';
+      $('dmCancelBtn').hidden=false;
+      $('dmText').focus();
+    };
+    row.querySelector('.dm-ibtn.del').onclick=()=>{
+      if(A.length<=1){toast('Phải giữ lại ít nhất 1 lá bài nhé!');return}
+      if(!confirm('Xóa lá bài này khỏi bộ bài?'))return;
+      const delIdx=x.idx;
+      A.splice(delIdx,1);
+      N=A.length;
+      saveDeck();
+      s.o=s.o.filter(i=>i!==delIdx).map(i=>i>delIdx?i-1:i);
+      if(s.p>=s.o.length)s.p=Math.max(0,s.o.length-1);
+      if(dmEditIdx===delIdx)resetDmForm();
+      else if(dmEditIdx>delIdx)dmEditIdx--;
+      save();
+      renderDeckManager();
+      toast('Đã xóa lá bài!');
+    };
+    list.append(row);
+  });
+};
+const openDeckManager=()=>{
+  resetDmForm();
+  $('dmSearch').value='';
+  renderDeckManager();
+  $('deckModal').hidden=false;
+};
+$('dmCatSel').onchange=()=>{
+  $('dmCatNew').hidden=($('dmCatSel').value!=='__custom__');
+  if(!$('dmCatNew').hidden)$('dmCatNew').focus();
+};
+$('dmSearch').oninput=renderDeckManager;
+$('dmCancelBtn').onclick=resetDmForm;
+$('dmSaveBtn').onclick=()=>{
+  const rawCat=$('dmCatSel').value==='__custom__'?$('dmCatNew').value.trim():$('dmCatSel').value;
+  const cat=rawCat||'Khởi động';
+  const txt=$('dmText').value.trim();
+  if(!txt){toast('Nhập nội dung câu hỏi trước nhé!');$('dmText').focus();return}
+  if(dmEditIdx>=0&&dmEditIdx<A.length){
+    A[dmEditIdx]=[cat,txt];
+    saveDeck();
+    toast('Đã lưu chỉnh sửa thẻ!');
+  }else{
+    const newIdx=A.length;
+    A.push([cat,txt]);
+    N=A.length;
+    saveDeck();
+    const insertAt=s.p+1+Math.floor(Math.random()*Math.max(1,s.o.length-s.p));
+    s.o.splice(Math.min(insertAt,s.o.length),0,newIdx);
+    save();
+    toast('Đã thêm thẻ mới vào bộ bài!');
+  }
+  resetDmForm();
+  renderDeckManager();
+};
+$('dmDoneBtn').onclick=()=>{
+  $('deckModal').hidden=true;
+  if(s.phase==='play')rest();
+};
+$('dmResetBtn').onclick=()=>{
+  if(!confirm('Khôi phục lại đúng 57 lá mặc định? Các thẻ tự thêm/sửa sẽ bị đặt lại.'))return;
+  A=defaultCards();
+  N=A.length;
+  saveDeck();
+  s.o=mix([...Array(N).keys()]);
+  s.p=0;s.open=false;s.fx={};
+  save();
+  resetDmForm();
+  renderDeckManager();
+  toast('Đã khôi phục 57 lá mặc định!');
+};
+$('deckBtn').onclick=openDeckManager;
+$('setupDeckBtn').onclick=openDeckManager;
 
 /* Drag / tap gestures */
 let g=null;
