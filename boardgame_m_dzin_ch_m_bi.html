@@ -175,23 +175,34 @@ main{
   flex:1;
   display:grid;
   place-items:center;
-  perspective:1300px;
   padding:6px 0 8px;
   min-height:calc(var(--card-w)*1.4 + 14px);
   position:relative;
+  isolation:isolate;
 }
 #stage>*{grid-area:1/1;width:var(--card-w);height:calc(var(--card-w)*1.4)}
+#cardWrap{
+  position:relative;
+  z-index:10;
+  perspective:1300px;
+  -webkit-perspective:1300px;
+  transform:translateZ(0);
+  -webkit-transform:translateZ(0);
+}
 .lay,.side{border-radius:22px}
 .lay{
   overflow:hidden;
   position:relative;
+  z-index:1;
   background:linear-gradient(155deg,#fbd2e4,#cde2fd);
   border:5px solid #fff;
   box-shadow:0 2px 0 rgba(215,180,205,.7),0 6px 14px rgba(120,105,160,.14);
 }
 #card{
   position:relative;
-  z-index:3;
+  width:100%;
+  height:100%;
+  z-index:10;
   transform-style:preserve-3d;
   -webkit-transform-style:preserve-3d;
   touch-action:none;
@@ -210,14 +221,21 @@ main{
   border:5px solid #fff;
   box-shadow:0 12px 26px rgba(154,114,158,.22);
 }
-.bk{background:linear-gradient(155deg,#ffd3e6 0%,#ffeef6 50%,#cde4ff 100%)}
+.bk{
+  background:linear-gradient(155deg,#ffd3e6 0%,#ffeef6 50%,#cde4ff 100%);
+  transform:rotateY(0deg) translateZ(1px);
+  -webkit-transform:rotateY(0deg) translateZ(1px);
+}
+#card.is-open .bk{visibility:hidden}
 .bk>svg,.ft>svg,.lay>svg{position:absolute;inset:0;width:100%;height:100%}
 .ft{
   background:linear-gradient(180deg,#ffffff 0%,#fff6fa 70%,#eef6ff 100%);
   color:var(--navy);
-  transform:rotateY(180deg);
+  transform:rotateY(180deg) translateZ(1px);
+  -webkit-transform:rotateY(180deg) translateZ(1px);
   padding:16px 16px 0;
 }
+#card:not(.is-open) .ft{pointer-events:none}
 .meta{position:relative;display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
 #cat{
   font-weight:700;
@@ -751,6 +769,7 @@ main{
   </div>
 
   <div id="stage">
+    <div id="cardWrap">
     <div id="card">
       <div class="side bk">
         <svg viewBox="0 0 250 350" aria-hidden="true">
@@ -788,6 +807,7 @@ main{
         <div id="q" aria-live="polite"></div>
         <div class="ft-hint" id="ftHint">Trả lời xong để nhận ♥</div>
       </div>
+    </div>
     </div>
   </div>
 
@@ -1062,7 +1082,7 @@ try{
 
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}};
 const countPow=w=>s.pow[w].filter(x=>!x.used).length;
-const T=(x,y,z,f,k=1)=>`translate(${x}px,${y}px) rotateZ(${z}deg) rotateY(${f}deg) scale(${k})`;
+const T=(x,y,z,f,k=1)=>`translate3d(${x}px,${y}px,0) rotateZ(${z}deg) rotateY(${f}deg) scale(${k})`;
 const move=async(el,kf,ms,easing='ease-in-out',delay=0)=>{
   const a=el.animate(kf,{duration:calm.matches?1:ms,delay:calm.matches?0:delay,easing,fill:'both'});
   await a.finished;el.style.transform=kf[kf.length-1].transform;a.cancel();
@@ -1102,7 +1122,7 @@ const layers=()=>{
     const l=document.createElement('div');
     l.className='lay';
     l.style.transform=T((i%2?1:-1)*.9,(n-i)*2.6,(i%3-1)*.5,0);
-    C.before(l);
+    $('cardWrap').before(l);
   }
 };
 
@@ -1230,7 +1250,8 @@ const paint=()=>{
 };
 
 const rest=()=>{
-  C.style.zIndex=3;C.style.opacity=1;
+  C.style.zIndex=10;C.style.opacity=1;
+  C.classList.toggle('is-open',!!s.open);
   C.style.transform=s.open?T(0,0,-1.1,180):T(0,0,0,0);
   layers();paint();
 };
@@ -1245,6 +1266,7 @@ const pull=async(x=0,y=0)=>{
     {transform:T(0,-h*.02,-2,180,1.03),offset:.88},
     {transform:T(0,0,-1.1,180)}
   ],720);
+  C.classList.add('is-open');
 };
 
 const give=async(x=0,y=0)=>{
@@ -1298,6 +1320,7 @@ const tuck=async()=>{
   await move(C,[{transform:T(0,0,-1.1,180)},{transform:T(-w*.7,10,-9,60),offset:.6},{transform:T(-w*.78,12,-7,0)}],380,'ease-out');
   C.style.zIndex=0;
   await move(C,[{transform:T(-w*.78,12,-7,0)},{transform:T(0,10,0,0)}],230);
+  C.classList.remove('is-open');
   s.open=false;s.fx={};
 };
 
