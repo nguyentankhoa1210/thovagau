@@ -100,6 +100,29 @@
     }
     .hide-scrollbar::-webkit-scrollbar { display: none; }
     .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .rich-editor:empty:before {
+      content: attr(data-placeholder);
+      color: #A89488;
+      pointer-events: none;
+    }
+    .rich-editor ul { list-style-type: disc; padding-left: 1.25rem; margin: 0.25rem 0; }
+    .rich-editor ol { list-style-type: decimal; padding-left: 1.25rem; margin: 0.25rem 0; }
+    .rich-content ul { list-style-type: disc; padding-left: 1.25rem; margin: 0.25rem 0; }
+    .rich-content ol { list-style-type: decimal; padding-left: 1.25rem; margin: 0.25rem 0; }
+    .rich-tb-btn {
+      min-width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #5C4334;
+      background: #FFFFFF;
+      border: 1px solid rgba(217, 198, 184, 0.7);
+      transition: all 0.15s ease;
+    }
+    .rich-tb-btn:hover { background: rgba(247, 198, 217, 0.35); border-color: #D9759A; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col pb-24 md:pb-10">
@@ -480,11 +503,11 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-cocoa-soft/35">
             <div class="p-3.5 rounded-2xl bg-tulip-blue/20 border border-tulip-blue/45 space-y-1">
               <div class="text-xs font-bold text-cocoa flex items-center gap-1.5">🐻 Cảm nhận của QHCB</div>
-              <p id="detailFeelingQhcb" class="text-sm text-cocoa leading-relaxed whitespace-pre-line"></p>
+              <div id="detailFeelingQhcb" class="rich-content text-sm text-cocoa leading-relaxed break-words"></div>
             </div>
             <div class="p-3.5 rounded-2xl bg-tulip-pink/20 border border-tulip-pink/45 space-y-1">
               <div class="text-xs font-bold text-cocoa flex items-center gap-1.5">🐰 Cảm nhận của Dzin dzin</div>
-              <p id="detailFeelingDzin" class="text-sm text-cocoa leading-relaxed whitespace-pre-line"></p>
+              <div id="detailFeelingDzin" class="rich-content text-sm text-cocoa leading-relaxed break-words"></div>
             </div>
           </div>
         </div>
@@ -662,7 +685,7 @@
 
   <!-- 3a. Create / Edit Album Modal -->
   <div id="albumModal" class="hidden fixed inset-0 z-40 bg-cocoa/45 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-cream rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-cocoa-soft/50 max-h-[90vh] overflow-y-auto space-y-4">
+    <div class="bg-cream rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-cocoa-soft/50 max-h-[92vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between">
         <h3 id="albumModalTitle" class="font-display font-bold text-lg text-cocoa">Tạo album chuyến đi mới</h3>
         <button type="button" class="close-modal p-1.5 rounded-full hover:bg-milk text-cocoa-light"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -700,14 +723,59 @@
             </div>
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-cocoa mb-1">🐻 Cảm nhận của QHCB</label>
-            <textarea id="albumFeelingQhcbInput" rows="2" placeholder="Cảm nhận của anh về buổi đi chơi..." class="w-full px-3.5 py-2 rounded-xl bg-white border border-cocoa-soft/70 text-sm text-cocoa focus:outline-none focus:border-tulip-blueDeep"></textarea>
+        <div class="space-y-4">
+          <!-- Rich Text Editor: QHCB -->
+          <div class="rounded-2xl border border-tulip-blue/70 bg-white overflow-hidden shadow-sm">
+            <div class="px-3 py-2 bg-tulip-blue/20 border-b border-tulip-blue/40 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-cocoa">🐻 Cảm nhận của QHCB</span>
+              <div class="flex flex-wrap items-center gap-1" data-toolbar-for="albumFeelingQhcbEditor">
+                <button type="button" data-cmd="bold" class="rich-tb-btn font-bold" title="In đậm">B</button>
+                <button type="button" data-cmd="italic" class="rich-tb-btn italic font-serif" title="In nghiêng">I</button>
+                <button type="button" data-cmd="underline" class="rich-tb-btn underline" title="Gạch chân">U</button>
+                <button type="button" data-cmd="insertUnorderedList" class="rich-tb-btn" title="Danh sách">•≡</button>
+                <button type="button" data-cmd="justifyLeft" class="rich-tb-btn" title="Căn trái">≡</button>
+                <button type="button" data-cmd="justifyCenter" class="rich-tb-btn" title="Căn giữa">⫶</button>
+                <span class="w-px h-4 bg-cocoa-soft/70 mx-0.5"></span>
+                <button type="button" data-color="#5C4334" class="w-5 h-5 rounded-full border border-white shadow-sm" style="background:#5C4334" title="Màu nâu cacao"></button>
+                <button type="button" data-color="#D9759A" class="w-5 h-5 rounded-full border border-white shadow-sm" style="background:#D9759A" title="Màu hồng tulip"></button>
+                <button type="button" data-color="#5C92C4" class="w-5 h-5 rounded-full border border-white shadow-sm" style="background:#5C92C4" title="Màu xanh tulip"></button>
+                <button type="button" data-color="#5B9A6E" class="w-5 h-5 rounded-full border border-white shadow-sm" style="background:#5B9A6E" title="Màu xanh lá"></button>
+                <button type="button" data-color="#E05A47" class="w-5 h-5 rounded-full border border-white shadow-sm" style="background:#E05A47" title="Màu đỏ cam"></button>
+                <input type="color" data-color-picker="1" value="#5C4334" class="w-5 h-5 p-0 border-0 bg-transparent cursor-pointer rounded" title="Chọn màu chữ tùy ý" />
+                <span class="w-px h-4 bg-cocoa-soft/70 mx-0.5"></span>
+                <button type="button" data-toggle-emoji="qhcb" class="rich-tb-btn" title="Chèn emoji">😊</button>
+                <button type="button" data-cmd="removeFormat" class="rich-tb-btn text-[11px] px-1.5" title="Xóa định dạng">Tx</button>
+              </div>
+            </div>
+            <div id="albumEmojiBarQhcb" class="hidden px-2.5 py-2 bg-milk/80 border-b border-cocoa-soft/30 max-h-28 overflow-y-auto flex flex-wrap gap-1"></div>
+            <div id="albumFeelingQhcbEditor" contenteditable="true" data-placeholder="Viết thật thoải mái cảm nhận của anh về buổi đi chơi hôm đó..." class="rich-editor px-4 py-3 min-h-[150px] max-h-[320px] overflow-y-auto text-sm text-cocoa leading-relaxed focus:outline-none"></div>
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-cocoa mb-1">🐰 Cảm nhận của Dzin dzin</label>
-            <textarea id="albumFeelingDzinInput" rows="2" placeholder="Cảm nhận của em về buổi đi chơi..." class="w-full px-3.5 py-2 rounded-xl bg-white border border-cocoa-soft/70 text-sm text-cocoa focus:outline-none focus:border-tulip-pinkDeep"></textarea>
+
+          <!-- Rich Text Editor: Dzin dzin -->
+          <div class="rounded-2xl border border-tulip-pink/70 bg-white overflow-hidden shadow-sm">
+            <div class="px-3 py-2 bg-tulip-pink/20 border-b border-tulip-pink/40 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-cocoa">🐰 Cảm nhận của Dzin dzin</span>
+              <div class="flex flex-wrap items-center gap-1" data-toolbar-for="albumFeelingDzinEditor">
+                <button type="button" data-cmd="bold" class="rich-tb-btn font-bold" title="In đậm">B</button>
+                <button type="button" data-cmd="italic" class="rich-tb-btn italic font-serif" title="In nghiêng">I</button>
+                <button type="button" data-cmd="underline" class="rich-tb-btn underline" title="Gạch chân">U</button>
+                <button type="button" data-cmd="insertUnorderedList" class="rich-tb-btn" title="Danh sách">•≡</button>
+                <button type="button" data-cmd="justifyLeft" class="rich-tb-btn" title="Căn trái">≡</button>
+                <button type="button" data-cmd="justifyCenter" class="rich-tb-btn" title="Căn giữa">⫶</button>
+                <span class="w-px h-4 bg-cocoa-soft/70 mx-0.5"></span>
+                <button type="button" data-color="#5C4334" class="w-5 h-5 rounded-full border border-white shadow-sm" style="background:#5C4334" title="Màu nâu cacao"></button>
+                <button type="button" data-color="#D9759A" class="w-5 h-5 rounded-full border border-white shadow-sm" style="background:#D9759A" title="Màu hồng tulip"></button>
+                <button type="button" data-color="#5C92C4" class="w-5 h-5 rounded-full border border-white shadow-sm" style="background:#5C92C4" title="Màu xanh tulip"></button>
+                <button type="button" data-color="#5B9A6E" class="w-5 h-5 rounded-full border border-white shadow-sm" style="background:#5B9A6E" title="Màu xanh lá"></button>
+                <button type="button" data-color="#E05A47" class="w-5 h-5 rounded-full border border-white shadow-sm" style="background:#E05A47" title="Màu đỏ cam"></button>
+                <input type="color" data-color-picker="1" value="#D9759A" class="w-5 h-5 p-0 border-0 bg-transparent cursor-pointer rounded" title="Chọn màu chữ tùy ý" />
+                <span class="w-px h-4 bg-cocoa-soft/70 mx-0.5"></span>
+                <button type="button" data-toggle-emoji="dzin" class="rich-tb-btn" title="Chèn emoji">😊</button>
+                <button type="button" data-cmd="removeFormat" class="rich-tb-btn text-[11px] px-1.5" title="Xóa định dạng">Tx</button>
+              </div>
+            </div>
+            <div id="albumEmojiBarDzin" class="hidden px-2.5 py-2 bg-milk/80 border-b border-cocoa-soft/30 max-h-28 overflow-y-auto flex flex-wrap gap-1"></div>
+            <div id="albumFeelingDzinEditor" contenteditable="true" data-placeholder="Viết thật thoải mái cảm nhận của em về buổi đi chơi hôm đó..." class="rich-editor px-4 py-3 min-h-[150px] max-h-[320px] overflow-y-auto text-sm text-cocoa leading-relaxed focus:outline-none"></div>
           </div>
         </div>
         <div id="albumInitialPhotosWrap">
@@ -1695,6 +1763,52 @@ create policy "Only authenticated couple access" on public.couple_spaces
           .replace(/'/g, '&#39;');
       }
 
+      function stripHtml(str) {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = String(str || '');
+        return (tmp.textContent || tmp.innerText || '').trim();
+      }
+
+      function sanitizeRichHtml(raw) {
+        if (!raw) return '';
+        const str = String(raw);
+        // Nếu dữ liệu cũ là chữ thuần (chưa có thẻ HTML), tự chuyển xuống dòng sang <br>
+        if (!/<[a-z][\s\S]*>/i.test(str)) {
+          return escapeHtml(str).replace(/\n/g, '<br>');
+        }
+        const tpl = document.createElement('template');
+        tpl.innerHTML = str;
+        const allowedTags = { B: 1, STRONG: 1, I: 1, EM: 1, U: 1, SPAN: 1, FONT: 1, BR: 1, DIV: 1, P: 1, UL: 1, OL: 1, LI: 1 };
+        function cleanNode(node) {
+          if (node.nodeType === 3) return node.cloneNode(true);
+          if (node.nodeType !== 1) return document.createTextNode('');
+          const tag = node.tagName.toUpperCase();
+          if (tag === 'SCRIPT' || tag === 'STYLE') return document.createTextNode('');
+          const out = allowedTags[tag] ? document.createElement(tag.toLowerCase()) : document.createDocumentFragment();
+          if (allowedTags[tag]) {
+            if (tag === 'FONT' && node.getAttribute('color')) {
+              out.setAttribute('color', node.getAttribute('color'));
+            }
+            const style = node.getAttribute('style') || '';
+            const safeStyles = [];
+            const colorMatch = style.match(/color\s*:\s*([^;]+)/i);
+            if (colorMatch) safeStyles.push('color:' + colorMatch[1].trim());
+            const alignMatch = style.match(/text-align\s*:\s*(left|center|right|justify)/i);
+            if (alignMatch) safeStyles.push('text-align:' + alignMatch[1].toLowerCase());
+            if (safeStyles.length) out.setAttribute('style', safeStyles.join(';'));
+          }
+          Array.from(node.childNodes).forEach(function (child) {
+            out.appendChild(cleanNode(child));
+          });
+          return out;
+        }
+        const wrap = document.createElement('div');
+        Array.from(tpl.content.childNodes).forEach(function (child) {
+          wrap.appendChild(cleanNode(child));
+        });
+        return wrap.innerHTML;
+      }
+
       function formatDateVN(isoDate) {
         if (!isoDate) return '';
         const parts = isoDate.split('-');
@@ -2055,8 +2169,8 @@ create policy "Only authenticated couple access" on public.couple_spaces
           const count = (currentAlbum.photos || []).length;
           document.getElementById('detailAlbumCount').textContent = '📸 ' + count + ' ảnh';
 
-          document.getElementById('detailFeelingQhcb').textContent = currentAlbum.feelingQhcb || 'QHCB chưa ghi cảm nhận về buổi đi chơi này.';
-          document.getElementById('detailFeelingDzin').textContent = currentAlbum.feelingDzindzin || 'Dzin dzin chưa ghi cảm nhận về buổi đi chơi này.';
+          document.getElementById('detailFeelingQhcb').innerHTML = stripHtml(currentAlbum.feelingQhcb) ? sanitizeRichHtml(currentAlbum.feelingQhcb) : '<span class="text-cocoa-light italic">QHCB chưa ghi cảm nhận về buổi đi chơi này.</span>';
+          document.getElementById('detailFeelingDzin').innerHTML = stripHtml(currentAlbum.feelingDzindzin) ? sanitizeRichHtml(currentAlbum.feelingDzindzin) : '<span class="text-cocoa-light italic">Dzin dzin chưa ghi cảm nhận về buổi đi chơi này.</span>';
 
           const grid = document.getElementById('photoGrid');
           if (count === 0) {
@@ -2099,7 +2213,7 @@ create policy "Only authenticated couple access" on public.couple_spaces
         albumGrid.innerHTML = albums.map(function (a) {
           const cover = a.coverImage || ((a.photos && a.photos.length > 0) ? a.photos[0].image : DEFAULT_COVER);
           const count = (a.photos || []).length;
-          const snippet = a.feelingDzindzin || a.feelingQhcb || 'Bấm để mở album, xem ảnh và cảm nhận của hai đứa 🌷';
+          const snippet = stripHtml(a.feelingDzindzin) || stripHtml(a.feelingQhcb) || 'Bấm để mở album, xem ảnh và cảm nhận của hai đứa 🌷';
           return '<article data-open-album-card="' + escapeHtml(a.id) + '" class="polaroid cursor-pointer flex flex-col">' +
             '<div class="relative aspect-[4/3] rounded-xl overflow-hidden bg-milk">' +
               '<img src="' + cover + '" alt="' + escapeHtml(a.title) + '" class="w-full h-full object-cover" />' +
@@ -2273,8 +2387,8 @@ create policy "Only authenticated couple access" on public.couple_spaces
           document.getElementById('albumStartDateInput').value = alb.startDate || '';
           document.getElementById('albumEndDateInput').value = alb.endDate || '';
           document.getElementById('albumLocationInput').value = alb.location || '';
-          document.getElementById('albumFeelingQhcbInput').value = alb.feelingQhcb || '';
-          document.getElementById('albumFeelingDzinInput').value = alb.feelingDzindzin || '';
+          document.getElementById('albumFeelingQhcbEditor').innerHTML = sanitizeRichHtml(alb.feelingQhcb || '');
+          document.getElementById('albumFeelingDzinEditor').innerHTML = sanitizeRichHtml(alb.feelingDzindzin || '');
           if (alb.coverImage) {
             coverPrev.src = alb.coverImage;
             coverPrev.classList.remove('hidden');
@@ -2290,10 +2404,14 @@ create policy "Only authenticated couple access" on public.couple_spaces
           const todayIso = new Date().toISOString().slice(0, 10);
           document.getElementById('albumStartDateInput').value = todayIso;
           document.getElementById('albumEndDateInput').value = todayIso;
+          document.getElementById('albumFeelingQhcbEditor').innerHTML = '';
+          document.getElementById('albumFeelingDzinEditor').innerHTML = '';
           coverPrev.classList.add('hidden');
           clearBtn.classList.add('hidden');
           initWrap.classList.remove('hidden');
         }
+        document.getElementById('albumEmojiBarQhcb').classList.add('hidden');
+        document.getElementById('albumEmojiBarDzin').classList.add('hidden');
         openModal('albumModal');
       }
 
@@ -2738,6 +2856,71 @@ create policy "Only authenticated couple access" on public.couple_spaces
           });
         });
 
+        // Rich-text toolbars for Album Feelings (Bold, Italic, Underline, List, Align, Color, Emoji)
+        function populateAlbumEmojiBar(barId, editorId) {
+          const bar = document.getElementById(barId);
+          if (!bar || bar.dataset.ready) return;
+          bar.dataset.ready = '1';
+          bar.innerHTML = COUPLE_EMOJIS.map(function (em) {
+            return '<button type="button" data-rich-emoji="' + em + '" data-target-editor="' + editorId + '" class="w-7 h-7 rounded-lg hover:bg-white text-lg flex items-center justify-center transition">' + em + '</button>';
+          }).join('');
+        }
+
+        document.getElementById('albumModal').addEventListener('click', function (e) {
+          const cmdBtn = e.target.closest('[data-cmd]');
+          if (cmdBtn) {
+            e.preventDefault();
+            const tb = cmdBtn.closest('[data-toolbar-for]');
+            const editor = tb ? document.getElementById(tb.dataset.toolbarFor) : null;
+            if (editor) {
+              editor.focus();
+              document.execCommand(cmdBtn.dataset.cmd, false, null);
+            }
+            return;
+          }
+          const colorBtn = e.target.closest('[data-color]');
+          if (colorBtn) {
+            e.preventDefault();
+            const tb = colorBtn.closest('[data-toolbar-for]');
+            const editor = tb ? document.getElementById(tb.dataset.toolbarFor) : null;
+            if (editor) {
+              editor.focus();
+              document.execCommand('foreColor', false, colorBtn.dataset.color);
+            }
+            return;
+          }
+          const toggleEmojiBtn = e.target.closest('[data-toggle-emoji]');
+          if (toggleEmojiBtn) {
+            e.preventDefault();
+            const who = toggleEmojiBtn.dataset.toggleEmoji;
+            const barId = who === 'qhcb' ? 'albumEmojiBarQhcb' : 'albumEmojiBarDzin';
+            const editorId = who === 'qhcb' ? 'albumFeelingQhcbEditor' : 'albumFeelingDzinEditor';
+            populateAlbumEmojiBar(barId, editorId);
+            document.getElementById(barId).classList.toggle('hidden');
+            return;
+          }
+          const emojiBtn = e.target.closest('[data-rich-emoji]');
+          if (emojiBtn) {
+            e.preventDefault();
+            const editor = document.getElementById(emojiBtn.dataset.targetEditor);
+            if (editor) {
+              editor.focus();
+              document.execCommand('insertText', false, emojiBtn.dataset.richEmoji);
+            }
+          }
+        });
+
+        document.getElementById('albumModal').addEventListener('input', function (e) {
+          if (e.target.matches('[data-color-picker]')) {
+            const tb = e.target.closest('[data-toolbar-for]');
+            const editor = tb ? document.getElementById(tb.dataset.toolbarFor) : null;
+            if (editor) {
+              editor.focus();
+              document.execCommand('foreColor', false, e.target.value);
+            }
+          }
+        });
+
         // Album Create / Edit / Navigation
         document.getElementById('openCreateAlbumBtn').addEventListener('click', function () { openAlbumModal(null); });
         document.getElementById('backToAlbumsBtn').addEventListener('click', function () {
@@ -2799,8 +2982,8 @@ create policy "Only authenticated couple access" on public.couple_spaces
             const startDate = document.getElementById('albumStartDateInput').value;
             const endDate = document.getElementById('albumEndDateInput').value || startDate;
             const location = document.getElementById('albumLocationInput').value.trim();
-            const feelingQhcb = document.getElementById('albumFeelingQhcbInput').value.trim();
-            const feelingDzindzin = document.getElementById('albumFeelingDzinInput').value.trim();
+            const feelingQhcb = sanitizeRichHtml(document.getElementById('albumFeelingQhcbEditor').innerHTML);
+            const feelingDzindzin = sanitizeRichHtml(document.getElementById('albumFeelingDzinEditor').innerHTML);
 
             const coverFileInput = document.getElementById('albumCoverInput');
             let newCoverData = null;
