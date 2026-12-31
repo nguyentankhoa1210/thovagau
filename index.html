@@ -317,7 +317,7 @@
             </div>
             <div id="homeDaysBadge" class="hidden shrink-0 px-4 py-2 rounded-2xl bg-white/95 text-cocoa text-center shadow">
               <div id="homeDaysCount" class="font-display font-bold text-2xl text-tulip-pinkDeep leading-none">0</div>
-              <div class="text-[11px] font-semibold text-cocoa-light mt-0.5">ngày bên nhau</div>
+              <div class="text-[11px] font-semibold text-cocoa-light mt-0.5">ngày tìm hiểu</div>
             </div>
           </div>
         </div>
@@ -623,7 +623,7 @@
       </div>
       <form id="annivForm" class="space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-cocoa mb-1">Ngày bắt đầu yêu nhau (để trống nếu chưa muốn đặt)</label>
+          <label class="block text-xs font-semibold text-cocoa mb-1">Ngày bắt đầu tìm hiểu (để trống nếu chưa muốn đặt)</label>
           <input type="date" id="annivDateInput" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-cocoa-soft/70 text-sm text-cocoa focus:outline-none focus:border-tulip-pinkDeep" />
         </div>
         <div>
@@ -1928,7 +1928,7 @@ create policy "Only authenticated couple access" on public.couple_spaces
           daysCount.textContent = diffDays;
           daysBadge.classList.remove('hidden');
           editBtnText.textContent = 'Chỉnh sửa ngày & ảnh';
-          metaText.innerHTML = '<i data-lucide="calendar-heart" class="w-4 h-4 text-tulip-pinkDeep shrink-0"></i><span>Bắt đầu từ ngày <strong>' + escapeHtml(formatDateVN(state.anniversaryDate)) + '</strong></span>';
+          metaText.innerHTML = '<i data-lucide="calendar-heart" class="w-4 h-4 text-tulip-pinkDeep shrink-0"></i><span>Bắt đầu tìm hiểu từ ngày <strong>' + escapeHtml(formatDateVN(state.anniversaryDate)) + '</strong></span>';
 
           // Milestone countdown: 1 tháng -> 3 tháng -> 6 tháng -> 12 tháng -> 18 -> 24 -> ...
           function addMonthsClamped(baseDate, months) {
