@@ -2259,7 +2259,7 @@ create policy "Only authenticated couple access" on public.couple_spaces
                 '</div>' +
               '</div>' +
               (m.description ? '<p class="text-sm text-cocoa-light leading-relaxed">' + escapeHtml(m.description) + '</p>' : '') +
-              (m.image ? '<div class="rounded-2xl overflow-hidden max-h-64 bg-milk border border-cocoa-soft/40"><img src="' + m.image + '" alt="' + escapeHtml(m.title) + '" class="w-full max-h-64 object-cover" /></div>' : '') +
+              (m.image ? '<div class="rounded-2xl overflow-hidden bg-milk/60 border border-cocoa-soft/40 p-2 flex justify-center"><img src="' + m.image + '" alt="' + escapeHtml(m.title) + '" class="max-w-full max-h-[420px] w-auto h-auto object-contain rounded-xl shadow-sm" /></div>' : '') +
             '</div>' +
           '</div>';
         }).join('');
