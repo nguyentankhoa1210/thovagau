@@ -123,9 +123,27 @@
       transition: all 0.15s ease;
     }
     .rich-tb-btn:hover { background: rgba(247, 198, 217, 0.35); border-color: #D9759A; }
+    @keyframes tulipPetalFall {
+      0% { transform: translateY(-10vh) translateX(0px) rotate(0deg); opacity: 0; }
+      12% { opacity: 0.62; }
+      50% { transform: translateY(50vh) translateX(24px) rotate(140deg); }
+      88% { opacity: 0.55; }
+      100% { transform: translateY(108vh) translateX(-18px) rotate(280deg); opacity: 0; }
+    }
+    .tulip-petal-el {
+      position: fixed;
+      top: -40px;
+      pointer-events: none;
+      z-index: 1;
+      animation-name: tulipPetalFall;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col pb-24 md:pb-10">
+  <!-- Falling Pastel Tulip Petals Layer -->
+  <div id="petalsLayer" class="pointer-events-none fixed inset-0 overflow-hidden z-[1]" aria-hidden="true"></div>
 
   <!-- Decorative corner tulips (subtle, non-intrusive) -->
   <div class="pointer-events-none fixed inset-0 overflow-hidden z-0 opacity-35" aria-hidden="true">
@@ -290,8 +308,9 @@
     <!-- Desktop Nav -->
     <nav class="hidden md:block border-t border-cocoa-soft/30 bg-white/60">
       <div class="max-w-5xl mx-auto px-4 py-2 flex items-center gap-2">
-        <button type="button" data-tab="home" class="nav-tab px-4 py-1.5 rounded-full text-sm transition flex items-center gap-1.5">
+        <button type="button" data-tab="home" class="nav-tab relative px-4 py-1.5 rounded-full text-sm transition flex items-center gap-1.5">
           <i data-lucide="home" class="w-4 h-4"></i> Trang chủ
+          <span class="chat-unread-dot hidden w-2 h-2 rounded-full bg-tulip-pinkDeep ring-2 ring-white animate-pulse"></span>
         </button>
         <button type="button" data-tab="album" class="nav-tab px-4 py-1.5 rounded-full text-sm transition flex items-center gap-1.5">
           <i data-lucide="camera" class="w-4 h-4"></i> Album chuyến đi
@@ -299,8 +318,9 @@
         <button type="button" data-tab="milestones" class="nav-tab px-4 py-1.5 rounded-full text-sm transition flex items-center gap-1.5">
           <i data-lucide="calendar-heart" class="w-4 h-4"></i> Mốc kỷ niệm
         </button>
-        <button type="button" data-tab="wishes" class="nav-tab px-4 py-1.5 rounded-full text-sm transition flex items-center gap-1.5">
+        <button type="button" data-tab="wishes" class="nav-tab relative px-4 py-1.5 rounded-full text-sm transition flex items-center gap-1.5">
           <i data-lucide="gift" class="w-4 h-4"></i> Wishlist of Dzin dzin
+          <span class="wish-unread-dot hidden w-2 h-2 rounded-full bg-tulip-pinkDeep ring-2 ring-white animate-pulse"></span>
         </button>
         <button type="button" data-tab="preferences" class="nav-tab px-4 py-1.5 rounded-full text-sm transition flex items-center gap-1.5">
           <i data-lucide="book-heart" class="w-4 h-4"></i> Góc nhỏ
@@ -340,7 +360,8 @@
             </div>
             <div id="homeDaysBadge" class="hidden shrink-0 px-4 py-2 rounded-2xl bg-white/95 text-cocoa text-center shadow">
               <div id="homeDaysCount" class="font-display font-bold text-2xl text-tulip-pinkDeep leading-none">0</div>
-              <div class="text-[11px] font-semibold text-cocoa-light mt-0.5">ngày tìm hiểu</div>
+              <div id="homeDaysLabel" class="text-[11px] font-semibold text-cocoa-light mt-0.5">ngày tìm hiểu</div>
+              <div id="homeDaysSub" class="hidden text-[10px] font-semibold text-tulip-blueDeep mt-0.5 pt-0.5 border-t border-cocoa-soft/35"></div>
             </div>
           </div>
         </div>
@@ -364,7 +385,7 @@
                 <i data-lucide="message-circle-heart" class="w-4 h-4"></i>
               </span>
               <div>
-                <h3 class="font-display font-bold text-sm sm:text-base text-cocoa leading-tight">Tâm sự</h3>
+                <h3 class="font-display font-bold text-sm sm:text-base text-cocoa leading-tight flex items-center gap-1.5">Tâm sự <span class="chat-unread-dot hidden w-2 h-2 rounded-full bg-tulip-pinkDeep animate-pulse"></span></h3>
                 <p id="dailyNoteAuthor" class="text-[11px] text-cocoa-light">Hôm nay của cậu thế nào? Kể cho tớ nghe nhé</p>
               </div>
             </div>
@@ -453,6 +474,16 @@
 
     <!-- TAB 2: ALBUM CHUYẾN ĐI -->
     <section id="tab-album" class="tab-panel hidden space-y-5">
+      <!-- Sub-tab switch inside Album tab -->
+      <div id="albumSubTabs" class="flex items-center gap-2">
+        <button type="button" data-album-sub="albums" class="album-sub-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-cocoa text-cream shadow-sm transition flex items-center gap-1.5">
+          <i data-lucide="images" class="w-4 h-4"></i> Album đã đi
+        </button>
+        <button type="button" data-album-sub="bucket" class="album-sub-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white border border-cocoa-soft/60 text-cocoa hover:bg-milk transition flex items-center gap-1.5">
+          <i data-lucide="map-pin" class="w-4 h-4"></i> Muốn đi / Quán muốn thử
+        </button>
+      </div>
+
       <!-- List View: All Albums -->
       <div id="albumListView" class="space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -466,6 +497,21 @@
         </div>
 
         <div id="albumGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+
+      <!-- Bucket List View: Places / Cafes to try together -->
+      <div id="bucketListView" class="hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display font-bold text-2xl text-cocoa">Muốn đi &amp; Quán muốn thử</h2>
+            <p class="text-sm text-cocoa-light">Lưu lại những nơi hai đứa muốn cùng ghé — đi xong thì tích hoàn thành hoặc tạo luôn thành album mới nhé!</p>
+          </div>
+          <button type="button" id="openAddBucketBtn" class="px-4 py-2.5 rounded-full bg-gradient-to-r from-tulip-mint to-tulip-blue hover:opacity-95 text-cocoa font-bold text-sm shadow flex items-center justify-center gap-2 transition shrink-0">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i> Thêm địa điểm
+          </button>
+        </div>
+
+        <div id="bucketGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </div>
 
       <!-- Detail View: Single Album with Multiple Photos & Feelings -->
@@ -516,19 +562,45 @@
       </div>
     </section>
 
-    <!-- TAB 3: MỐC KỶ NIỆM -->
+    <!-- TAB 3: MỐC KỶ NIỆM & THƯ GỬI TƯƠNG LAI -->
     <section id="tab-milestones" class="tab-panel hidden space-y-5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 class="font-display font-bold text-2xl text-cocoa">Cột mốc đáng nhớ</h2>
-          <p class="text-sm text-cocoa-light">Mỗi ký ức cùng cậu trong hành trình này đều đáng nhớ, lưu lại cùng tớ nghen</p>
-        </div>
-        <button type="button" id="openAddMilestoneBtn" class="px-4 py-2.5 rounded-full bg-gradient-to-r from-tulip-pink to-tulip-mint hover:opacity-95 text-cocoa font-bold text-sm shadow flex items-center justify-center gap-2 transition shrink-0">
-          <i data-lucide="plus-circle" class="w-4 h-4"></i> Thêm mốc kỷ niệm
+      <div id="msSubTabs" class="flex flex-wrap items-center gap-2">
+        <button type="button" data-ms-sub="timeline" class="ms-sub-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-cocoa text-cream shadow-sm transition flex items-center gap-1.5">
+          <i data-lucide="calendar-heart" class="w-4 h-4"></i> Cột mốc đáng nhớ
+        </button>
+        <button type="button" data-ms-sub="capsule" class="ms-sub-btn relative px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white border border-cocoa-soft/60 text-cocoa hover:bg-milk transition flex items-center gap-1.5">
+          <i data-lucide="mail" class="w-4 h-4"></i> Thư gửi tương lai
+          <span id="capsuleReadyBadge" class="hidden w-2 h-2 rounded-full bg-tulip-pinkDeep animate-pulse"></span>
         </button>
       </div>
 
-      <div id="milestonesTimeline" class="relative pl-6 sm:pl-8 space-y-5 before:content-[''] before:absolute before:left-2.5 sm:before:left-3.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-gradient-to-b before:from-tulip-pink before:via-tulip-blue before:to-tulip-mint"></div>
+      <div id="msTimelineView" class="space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display font-bold text-2xl text-cocoa">Cột mốc đáng nhớ</h2>
+            <p class="text-sm text-cocoa-light">Mỗi ký ức cùng cậu trong hành trình này đều đáng nhớ, lưu lại cùng tớ nghen</p>
+          </div>
+          <button type="button" id="openAddMilestoneBtn" class="px-4 py-2.5 rounded-full bg-gradient-to-r from-tulip-pink to-tulip-mint hover:opacity-95 text-cocoa font-bold text-sm shadow flex items-center justify-center gap-2 transition shrink-0">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i> Thêm mốc kỷ niệm
+          </button>
+        </div>
+
+        <div id="milestonesTimeline" class="relative pl-6 sm:pl-8 space-y-5 before:content-[''] before:absolute before:left-2.5 sm:before:left-3.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-gradient-to-b before:from-tulip-pink before:via-tulip-blue before:to-tulip-mint"></div>
+      </div>
+
+      <div id="msCapsuleView" class="hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display font-bold text-2xl text-cocoa">Thư gửi tương lai</h2>
+            <p class="text-sm text-cocoa-light">Viết sẵn những lời nhắn bí mật và khóa lại đến đúng ngày hẹn mới mở đọc được nhé</p>
+          </div>
+          <button type="button" id="openAddCapsuleBtn" class="px-4 py-2.5 rounded-full bg-gradient-to-r from-tulip-pink to-tulip-blue hover:opacity-95 text-cocoa font-bold text-sm shadow flex items-center justify-center gap-2 transition shrink-0">
+            <i data-lucide="mail-plus" class="w-4 h-4"></i> Viết thư mới
+          </button>
+        </div>
+
+        <div id="capsuleGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
     </section>
 
     <!-- TAB 4: GÓC ĐIỀU ƯỚC CỦA DZIN DZIN -->
@@ -618,8 +690,9 @@
 
   <!-- Mobile Bottom Navigation -->
   <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-cocoa-soft/50 px-2 py-2 flex items-center justify-around">
-    <button type="button" data-tab="home" class="mobile-nav-btn flex flex-col items-center gap-0.5 text-[11px] text-cocoa-light px-2 py-1">
+    <button type="button" data-tab="home" class="mobile-nav-btn relative flex flex-col items-center gap-0.5 text-[11px] text-cocoa-light px-2 py-1">
       <i data-lucide="home" class="w-5 h-5"></i><span>Trang chủ</span>
+      <span class="chat-unread-dot hidden absolute top-0.5 right-1 w-2 h-2 rounded-full bg-tulip-pinkDeep ring-2 ring-white animate-pulse"></span>
     </button>
     <button type="button" data-tab="album" class="mobile-nav-btn flex flex-col items-center gap-0.5 text-[11px] text-cocoa-light px-2 py-1">
       <i data-lucide="camera" class="w-5 h-5"></i><span>Album</span>
@@ -627,8 +700,9 @@
     <button type="button" data-tab="milestones" class="mobile-nav-btn flex flex-col items-center gap-0.5 text-[11px] text-cocoa-light px-2 py-1">
       <i data-lucide="calendar-heart" class="w-5 h-5"></i><span>Kỷ niệm</span>
     </button>
-    <button type="button" data-tab="wishes" class="mobile-nav-btn flex flex-col items-center gap-0.5 text-[11px] text-cocoa-light px-2 py-1">
+    <button type="button" data-tab="wishes" class="mobile-nav-btn relative flex flex-col items-center gap-0.5 text-[11px] text-cocoa-light px-2 py-1">
       <i data-lucide="gift" class="w-5 h-5"></i><span>Wishlist</span>
+      <span class="wish-unread-dot hidden absolute top-0.5 right-1 w-2 h-2 rounded-full bg-tulip-pinkDeep ring-2 ring-white animate-pulse"></span>
     </button>
     <button type="button" data-tab="preferences" class="mobile-nav-btn flex flex-col items-center gap-0.5 text-[11px] text-cocoa-light px-2 py-1">
       <i data-lucide="book-heart" class="w-5 h-5"></i><span>Góc nhỏ</span>
@@ -645,9 +719,15 @@
         <button type="button" class="close-modal p-1.5 rounded-full hover:bg-milk text-cocoa-light"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form id="annivForm" class="space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-cocoa mb-1">Ngày bắt đầu tìm hiểu (để trống nếu chưa muốn đặt)</label>
-          <input type="date" id="annivDateInput" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-cocoa-soft/70 text-sm text-cocoa focus:outline-none focus:border-tulip-pinkDeep" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-cocoa mb-1">Ngày bắt đầu tìm hiểu</label>
+            <input type="date" id="annivDateInput" class="w-full px-3 py-2.5 rounded-xl bg-white border border-cocoa-soft/70 text-sm text-cocoa focus:outline-none focus:border-tulip-pinkDeep" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-cocoa mb-1">Ngày chính thức bên nhau (sau này)</label>
+            <input type="date" id="officialDateInput" class="w-full px-3 py-2.5 rounded-xl bg-white border border-cocoa-soft/70 text-sm text-cocoa focus:outline-none focus:border-tulip-blueDeep" />
+          </div>
         </div>
         <div>
           <label class="block text-xs font-semibold text-cocoa mb-1">Tiêu đề hiển thị trên ảnh bìa</label>
@@ -824,8 +904,15 @@
   <!-- 4. Photo Lightbox Modal -->
   <div id="lightboxModal" class="hidden fixed inset-0 z-50 bg-cocoa/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-cream rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl max-h-[92vh] flex flex-col">
-      <div class="relative bg-black/90 flex items-center justify-center max-h-[58vh]">
-        <img id="lightboxImg" src="" alt="Kỷ niệm" class="max-h-[58vh] w-auto object-contain" />
+      <div id="lightboxStage" class="relative bg-black/90 flex items-center justify-center min-h-[240px] max-h-[65vh] select-none">
+        <img id="lightboxImg" src="" alt="Kỷ niệm" class="max-h-[65vh] max-w-full w-auto object-contain" />
+        <button type="button" id="lightboxPrevBtn" class="hidden absolute left-2.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/85 hover:bg-white text-cocoa flex items-center justify-center shadow-lg transition" aria-label="Ảnh trước">
+          <i data-lucide="chevron-left" class="w-6 h-6"></i>
+        </button>
+        <button type="button" id="lightboxNextBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/85 hover:bg-white text-cocoa flex items-center justify-center shadow-lg transition" aria-label="Ảnh kế tiếp">
+          <i data-lucide="chevron-right" class="w-6 h-6"></i>
+        </button>
+        <span id="lightboxCounter" class="hidden absolute bottom-2.5 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-black/60 text-white text-xs font-semibold"></span>
         <button type="button" class="close-modal absolute top-3 right-3 p-2 rounded-full bg-white/90 text-cocoa hover:bg-white shadow"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div class="p-5 space-y-3 overflow-y-auto">
@@ -847,7 +934,7 @@
             <button type="submit" class="px-4 py-1.5 rounded-full bg-tulip-blueDeep text-white text-xs font-bold">Lưu caption</button>
           </div>
         </form>
-        <div class="flex items-center justify-between pt-2 border-t border-cocoa-soft/40">
+        <div id="lightboxActionsBar" class="flex items-center justify-between pt-2 border-t border-cocoa-soft/40">
           <div class="flex flex-wrap items-center gap-3">
             <button type="button" id="startEditCaptionBtn" class="text-xs font-semibold text-tulip-blueDeep hover:underline flex items-center gap-1">
               <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Sửa caption
@@ -1060,6 +1147,10 @@ create policy "Only authenticated couple access" on public.couple_spaces
       </div>
       <form id="pinSettingsForm" class="space-y-3.5">
         <label class="flex items-center justify-between p-3 rounded-2xl bg-milk cursor-pointer">
+          <span class="text-sm font-semibold text-cocoa">Cánh hoa tulip rơi nhẹ</span>
+          <input type="checkbox" id="petalsEnabledToggle" class="w-4 h-4 accent-tulip-pinkDeep" />
+        </label>
+        <label class="flex items-center justify-between p-3 rounded-2xl bg-milk cursor-pointer">
           <span class="text-sm font-semibold text-cocoa">Bật khóa mã PIN khi mở web</span>
           <input type="checkbox" id="pinEnabledToggle" class="w-4 h-4 accent-tulip-pinkDeep" />
         </label>
@@ -1143,6 +1234,101 @@ create policy "Only authenticated couple access" on public.couple_spaces
     </div>
   </div>
 
+  <!-- 12. Add Bucket List Modal -->
+  <div id="bucketModal" class="hidden fixed inset-0 z-40 bg-cocoa/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-cream rounded-3xl max-w-md w-full p-6 shadow-2xl border border-cocoa-soft/50 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-bold text-lg text-cocoa">Thêm nơi muốn đi / quán muốn thử</h3>
+        <button type="button" class="close-modal p-1.5 rounded-full hover:bg-milk text-cocoa-light"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="bucketForm" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-cocoa mb-1">Tên quán / Địa điểm</label>
+          <input type="text" id="bucketTitleInput" required placeholder="VD: Tiệm bánh Tiramisu, Đà Lạt..." class="w-full px-3.5 py-2 rounded-xl bg-white border border-cocoa-soft/70 text-sm text-cocoa focus:outline-none focus:border-tulip-blueDeep" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-cocoa mb-1">Loại hình</label>
+            <select id="bucketCategoryInput" class="w-full px-3 py-2 rounded-xl bg-white border border-cocoa-soft/70 text-sm text-cocoa">
+              <option value="Cà phê">☕ Cà phê</option>
+              <option value="Quán ăn">🍜 Quán ăn</option>
+              <option value="Đi chơi">🌷 Đi chơi</option>
+              <option value="Du lịch">✈️ Du lịch</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-cocoa mb-1">Khu vực / Địa chỉ</label>
+            <input type="text" id="bucketLocationInput" placeholder="VD: Quận 1, TP.HCM" class="w-full px-3 py-2 rounded-xl bg-white border border-cocoa-soft/70 text-sm text-cocoa" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-cocoa mb-1">Ghi chú / Link (tùy chọn)</label>
+          <textarea id="bucketNoteInput" rows="2" placeholder="Món nên thử, giờ mở cửa hoặc link TikTok/Maps..." class="w-full px-3.5 py-2 rounded-xl bg-white border border-cocoa-soft/70 text-sm text-cocoa"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" class="close-modal px-4 py-2 rounded-full bg-milk text-cocoa text-sm font-semibold">Hủy</button>
+          <button type="submit" class="px-5 py-2 rounded-full bg-tulip-mintDeep text-white text-sm font-bold shadow">Lưu địa điểm</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 13. Write Time Capsule Modal -->
+  <div id="capsuleModal" class="hidden fixed inset-0 z-40 bg-cocoa/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-cream rounded-3xl max-w-md w-full p-6 shadow-2xl border border-cocoa-soft/50 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-bold text-lg text-cocoa">Viết thư gửi tương lai</h3>
+        <button type="button" class="close-modal p-1.5 rounded-full hover:bg-milk text-cocoa-light"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="capsuleForm" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-cocoa mb-1">Tiêu đề phong bì</label>
+          <input type="text" id="capsuleTitleInput" required placeholder="VD: Gửi Dzin dzin ngày kỷ niệm 1 tháng" class="w-full px-3.5 py-2 rounded-xl bg-white border border-cocoa-soft/70 text-sm text-cocoa focus:outline-none focus:border-tulip-pinkDeep" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-cocoa mb-1">Ngày được mở thư</label>
+            <input type="date" id="capsuleUnlockDateInput" required class="w-full px-3 py-2 rounded-xl bg-white border border-cocoa-soft/70 text-sm text-cocoa focus:outline-none focus:border-tulip-pinkDeep" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-cocoa mb-1">Gửi đến</label>
+            <select id="capsuleRecipientInput" class="w-full px-3 py-2 rounded-xl bg-white border border-cocoa-soft/70 text-sm text-cocoa">
+              <option value="both">🌷 Cả hai đứa</option>
+              <option value="dzindzin">🐰 Dzin dzin</option>
+              <option value="qhcb">🐻 QHCB</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-cocoa mb-1">Nội dung lá thư</label>
+          <textarea id="capsuleBodyInput" rows="5" required placeholder="Những điều bạn muốn nhắn gửi cho tương lai..." class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-cocoa-soft/70 text-sm text-cocoa leading-relaxed focus:outline-none focus:border-tulip-pinkDeep"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" class="close-modal px-4 py-2 rounded-full bg-milk text-cocoa text-sm font-semibold">Hủy</button>
+          <button type="submit" class="px-5 py-2 rounded-full bg-tulip-pinkDeep text-white text-sm font-bold shadow">Niêm phong thư</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 14. Open / Read Time Capsule Modal -->
+  <div id="capsuleReadModal" class="hidden fixed inset-0 z-50 bg-cocoa/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-cream rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border-2 border-tulip-pink/70 max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-tulip-pink/35 text-[11px] font-bold text-cocoa mb-1">💌 Lá thư từ quá khứ</span>
+          <h3 id="capsuleReadTitle" class="font-display font-bold text-xl text-cocoa"></h3>
+          <p id="capsuleReadMeta" class="text-xs text-cocoa-light mt-0.5"></p>
+        </div>
+        <button type="button" class="close-modal p-1.5 rounded-full hover:bg-milk text-cocoa-light"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="capsuleReadBody" class="p-4 sm:p-5 rounded-2xl bg-white border border-cocoa-soft/45 text-sm sm:text-base text-cocoa leading-relaxed whitespace-pre-line shadow-inner"></div>
+      <div class="flex justify-end">
+        <button type="button" class="close-modal px-5 py-2 rounded-full bg-tulip-pinkDeep text-white text-xs font-bold shadow">Đóng thư</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="pointer-events-none fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-cocoa text-cream text-xs sm:text-sm font-medium shadow-lg opacity-0 transition-opacity duration-200"></div>
 
@@ -1178,6 +1364,7 @@ create policy "Only authenticated couple access" on public.couple_spaces
         return {
           updatedAt: 0,
           anniversaryDate: '',
+          officialDate: '',
           anniversaryTitle: 'Chờ ngày bắt đầu câu chuyện của hai đứa',
           coverImage: '',
           pinEnabled: false,
@@ -1193,6 +1380,8 @@ create policy "Only authenticated couple access" on public.couple_spaces
           ],
           accountRoles: {},
           customStickers: [],
+          bucketList: [],
+          timeCapsules: [],
           albums: [],
           photos: [],
           milestones: [
@@ -1229,7 +1418,13 @@ create policy "Only authenticated couple access" on public.couple_spaces
       let activeRole = 'qhcb'; // 'qhcb' | 'dzindzin'
       let activeTab = 'home';
       let activeAlbumId = null;
+      let activeAlbumSubTab = 'albums';
+      let activeMsSubTab = 'timeline';
+      let openReactionNoteId = null;
+      const PETALS_KEY = 'couple_petals_enabled_v1';
       let activeWishFilter = 'all';
+      const SEEN_CHAT_KEY = 'couple_seen_chat_id_v1';
+      const SEEN_WISH_KEY = 'couple_seen_wish_ids_v1';
       let activePrefPerson = 'dzindzin';
       let activeLightboxAlbumId = null;
       let activeLightboxPhotoId = null;
@@ -1257,6 +1452,12 @@ create policy "Only authenticated couple access" on public.couple_spaces
         }
         if (!Array.isArray(merged.customStickers)) {
           merged.customStickers = [];
+        }
+        if (!Array.isArray(merged.bucketList)) {
+          merged.bucketList = [];
+        }
+        if (!Array.isArray(merged.timeCapsules)) {
+          merged.timeCapsules = [];
         }
         if (!Array.isArray(merged.albums)) {
           merged.albums = [];
@@ -1826,7 +2027,7 @@ create policy "Only authenticated couple access" on public.couple_spaces
       }
 
       function closeAllModals() {
-        ['annivModal', 'dailyNoteModal', 'albumModal', 'uploadPhotoModal', 'lightboxModal', 'milestoneModal', 'wishModal', 'prefModal', 'syncModal', 'settingsModal', 'confirmModal']
+        ['annivModal', 'dailyNoteModal', 'albumModal', 'uploadPhotoModal', 'lightboxModal', 'milestoneModal', 'wishModal', 'prefModal', 'syncModal', 'settingsModal', 'confirmModal', 'bucketModal', 'capsuleModal', 'capsuleReadModal']
           .forEach(function (id) {
             document.getElementById(id).classList.add('hidden');
           });
@@ -1869,6 +2070,41 @@ create policy "Only authenticated couple access" on public.couple_spaces
         renderDailyNotes();
       }
 
+      function getSeenChatId() {
+        try { return localStorage.getItem(SEEN_CHAT_KEY) || ''; } catch (e) { return ''; }
+      }
+      function markChatSeen() {
+        const notes = Array.isArray(state.dailyNotes) ? state.dailyNotes : [];
+        if (notes.length > 0 && notes[0].id) {
+          try { localStorage.setItem(SEEN_CHAT_KEY, notes[0].id); } catch (e) {}
+        }
+      }
+      function getSeenWishIds() {
+        try {
+          const raw = localStorage.getItem(SEEN_WISH_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch (e) { return []; }
+      }
+      function markWishesSeen() {
+        const ids = (state.wishes || []).map(function (w) { return w.id; });
+        try { localStorage.setItem(SEEN_WISH_KEY, JSON.stringify(ids)); } catch (e) {}
+      }
+      function updateUnreadDots() {
+        const notes = Array.isArray(state.dailyNotes) ? state.dailyNotes : [];
+        const latest = notes[0];
+        const hasUnreadChat = Boolean(latest && latest.author !== activeRole && latest.id !== getSeenChatId() && activeTab !== 'home');
+        document.querySelectorAll('.chat-unread-dot').forEach(function (el) {
+          el.classList.toggle('hidden', !hasUnreadChat);
+        });
+        const seenWishes = getSeenWishIds();
+        const hasUnreadWish = (state.wishes || []).some(function (w) {
+          return w.status === 'pending' && seenWishes.indexOf(w.id) === -1 && activeTab !== 'wishes';
+        });
+        document.querySelectorAll('.wish-unread-dot').forEach(function (el) {
+          el.classList.toggle('hidden', !hasUnreadWish);
+        });
+      }
+
       function switchTab(tabName) {
         activeTab = tabName;
         document.querySelectorAll('.tab-panel').forEach(function (sec) {
@@ -1885,6 +2121,9 @@ create policy "Only authenticated couple access" on public.couple_spaces
           btn.classList.toggle('mobile-nav-active', isActive);
           btn.classList.toggle('text-cocoa-light', !isActive);
         });
+        if (tabName === 'home') markChatSeen();
+        if (tabName === 'wishes') markWishesSeen();
+        updateUnreadDots();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
@@ -1924,11 +2163,32 @@ create policy "Only authenticated couple access" on public.couple_spaces
             ? '<img src="' + n.stickerImage + '" alt="Sticker" class="w-28 h-28 object-contain rounded-2xl drop-shadow-sm select-none" />'
             : '<div class="px-3.5 py-2 text-sm leading-relaxed break-words shadow-sm ' + bubbleColor + '">' + escapeHtml(n.text) + '</div>';
 
+          const reactionsObj = (n.reactions && typeof n.reactions === 'object') ? n.reactions : {};
+          const reactionVals = Object.values(reactionsObj).filter(Boolean);
+          const reactionsHtml = reactionVals.length > 0
+            ? '<div class="flex items-center gap-0.5 -mt-1.5 px-1.5 py-0.5 rounded-full bg-white border border-cocoa-soft/50 shadow-sm text-xs z-10">' + reactionVals.map(function (r) { return '<span>' + escapeHtml(r) + '</span>'; }).join('') + '</div>'
+            : '';
+
+          const reactionChoices = ['❤️', '🥰', '😆', '🥺', '🌷', '😡', '😭'];
+          const pickerBarHtml = (openReactionNoteId === n.id)
+            ? '<div class="flex items-center gap-1 px-2 py-1 rounded-full bg-white border border-cocoa-soft/60 shadow-lg mb-1 z-20">' +
+                reactionChoices.map(function (em) {
+                  const chosen = reactionsObj[activeRole] === em;
+                  return '<button type="button" data-react-note="' + escapeHtml(n.id) + '" data-react-emoji="' + em + '" class="w-7 h-7 rounded-full hover:bg-tulip-pink/35 flex items-center justify-center text-base transition ' + (chosen ? 'bg-tulip-pink/45 scale-110' : '') + '">' + em + '</button>';
+                }).join('') +
+              '</div>'
+            : '';
+
+          const reactBtn = '<button type="button" data-toggle-react="' + escapeHtml(n.id) + '" class="opacity-65 sm:opacity-0 group-hover:opacity-100 p-1 text-cocoa-light hover:text-tulip-pinkDeep transition mb-1 text-xs" title="Thả cảm xúc">☺</button>';
+          const delBtn = '<button type="button" data-delete-note="' + escapeHtml(n.id) + '" class="opacity-60 sm:opacity-0 group-hover:opacity-100 p-1 text-cocoa-light hover:text-rose-500 transition mb-1" title="Xóa tin nhắn"><i data-lucide="trash-2" class="w-3 h-3"></i></button>';
+
           if (isMe) {
-            html += '<div class="group flex items-end justify-end gap-1.5">' +
-              '<button type="button" data-delete-note="' + escapeHtml(n.id) + '" class="opacity-60 sm:opacity-0 group-hover:opacity-100 p-1 text-cocoa-light hover:text-rose-500 transition mb-1" title="Xóa tin nhắn"><i data-lucide="trash-2" class="w-3 h-3"></i></button>' +
+            html += '<div class="group flex items-end justify-end gap-1">' +
+              delBtn + reactBtn +
               '<div class="flex flex-col items-end max-w-[80%]">' +
-                msgContent +
+                pickerBarHtml +
+                '<div data-toggle-react="' + escapeHtml(n.id) + '" class="cursor-pointer">' + msgContent + '</div>' +
+                reactionsHtml +
                 (n.time ? '<span class="text-[10px] text-cocoa-light mt-0.5 px-1">' + escapeHtml(n.time) + '</span>' : '') +
               '</div>' +
             '</div>';
@@ -1937,10 +2197,12 @@ create policy "Only authenticated couple access" on public.couple_spaces
               '<img src="' + avatar + '" alt="' + escapeHtml(authorLabel(n.author)) + '" class="w-7 h-7 rounded-full object-cover border border-white shadow-sm shrink-0 mb-1" />' +
               '<div class="flex flex-col items-start max-w-[78%]">' +
                 '<span class="text-[10px] font-semibold text-cocoa-light px-1 mb-0.5">' + escapeHtml(isDzin ? 'Dzin dzin' : 'QHCB') + '</span>' +
-                msgContent +
+                pickerBarHtml +
+                '<div data-toggle-react="' + escapeHtml(n.id) + '" class="cursor-pointer">' + msgContent + '</div>' +
+                reactionsHtml +
                 (n.time ? '<span class="text-[10px] text-cocoa-light mt-0.5 px-1">' + escapeHtml(n.time) + '</span>' : '') +
               '</div>' +
-              '<button type="button" data-delete-note="' + escapeHtml(n.id) + '" class="opacity-60 sm:opacity-0 group-hover:opacity-100 p-1 text-cocoa-light hover:text-rose-500 transition mb-1" title="Xóa tin nhắn"><i data-lucide="trash-2" class="w-3 h-3"></i></button>' +
+              reactBtn + delBtn +
             '</div>';
           }
         });
@@ -2028,23 +2290,44 @@ create policy "Only authenticated couple access" on public.couple_spaces
         const heroTitle = document.getElementById('homeHeroTitle');
         const daysBadge = document.getElementById('homeDaysBadge');
         const daysCount = document.getElementById('homeDaysCount');
+        const daysLabel = document.getElementById('homeDaysLabel');
+        const daysSub = document.getElementById('homeDaysSub');
         const metaText = document.getElementById('annivMetaText');
         const countdownText = document.getElementById('annivCountdownText');
         const editBtnText = document.getElementById('editAnnivBtnText');
 
         heroTitle.textContent = state.anniversaryTitle || 'Vườn Tulip của QHCB & Dzin dzin';
 
-        if (state.anniversaryDate) {
-          const start = new Date(state.anniversaryDate + 'T00:00:00');
-          const today = new Date();
-          today.setHours(0, 0, 0, 0);
-          const diffDays = Math.max(0, Math.floor((today - start) / 86400000));
-          daysCount.textContent = diffDays;
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const primaryDateStr = state.officialDate || state.anniversaryDate;
+
+        if (primaryDateStr) {
+          const primaryStart = new Date(primaryDateStr + 'T00:00:00');
+          const primaryDays = Math.max(0, Math.floor((today - primaryStart) / 86400000));
+          daysCount.textContent = primaryDays;
+          daysLabel.textContent = state.officialDate ? 'ngày bên nhau' : 'ngày tìm hiểu';
+          if (state.officialDate && state.anniversaryDate) {
+            const knowStart = new Date(state.anniversaryDate + 'T00:00:00');
+            const knowDays = Math.max(0, Math.floor((today - knowStart) / 86400000));
+            daysSub.textContent = knowDays + ' ngày tìm hiểu';
+            daysSub.classList.remove('hidden');
+          } else {
+            daysSub.classList.add('hidden');
+          }
           daysBadge.classList.remove('hidden');
           editBtnText.textContent = 'Chỉnh sửa ngày & ảnh';
-          metaText.innerHTML = '<i data-lucide="calendar-heart" class="w-4 h-4 text-tulip-pinkDeep shrink-0"></i><span>Bắt đầu tìm hiểu từ ngày <strong>' + escapeHtml(formatDateVN(state.anniversaryDate)) + '</strong></span>';
 
-          // Milestone countdown: 1 tháng -> 3 tháng -> 6 tháng -> 12 tháng -> 18 -> 24 -> ...
+          const dateParts = [];
+          if (state.anniversaryDate) {
+            dateParts.push('Bắt đầu tìm hiểu: <strong>' + escapeHtml(formatDateVN(state.anniversaryDate)) + '</strong>');
+          }
+          if (state.officialDate) {
+            dateParts.push('Chính thức bên nhau: <strong>' + escapeHtml(formatDateVN(state.officialDate)) + '</strong>');
+          }
+          metaText.innerHTML = '<i data-lucide="calendar-heart" class="w-4 h-4 text-tulip-pinkDeep shrink-0"></i><span>' + dateParts.join(' · ') + '</span>';
+
+          // Milestone countdown: 1 -> 3 -> 6 -> 12 -> 18 -> 24 -> ... tháng
           function addMonthsClamped(baseDate, months) {
             const target = new Date(baseDate.getFullYear(), baseDate.getMonth() + months, 1);
             const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
@@ -2056,7 +2339,7 @@ create policy "Only authenticated couple access" on public.couple_spaces
           let nextMonths = null;
           let nextDate = null;
           for (let i = 0; i < milestoneList.length; i++) {
-            const d = addMonthsClamped(start, milestoneList[i]);
+            const d = addMonthsClamped(primaryStart, milestoneList[i]);
             if (d >= today) {
               nextMonths = milestoneList[i];
               nextDate = d;
@@ -2065,9 +2348,9 @@ create policy "Only authenticated couple access" on public.couple_spaces
           }
           if (nextMonths === null) {
             let m = 18;
-            while (addMonthsClamped(start, m) < today) { m += 6; }
+            while (addMonthsClamped(primaryStart, m) < today) { m += 6; }
             nextMonths = m;
-            nextDate = addMonthsClamped(start, m);
+            nextDate = addMonthsClamped(primaryStart, m);
           }
           const remain = Math.round((nextDate - today) / 86400000);
           const mLabel = nextMonths % 12 === 0
@@ -2079,6 +2362,7 @@ create policy "Only authenticated couple access" on public.couple_spaces
           countdownText.classList.remove('hidden');
         } else {
           daysBadge.classList.add('hidden');
+          daysSub.classList.add('hidden');
           countdownText.classList.add('hidden');
           editBtnText.textContent = 'Thiết lập ngày kỷ niệm & ảnh';
           metaText.innerHTML = '<i data-lucide="calendar-plus" class="w-4 h-4 text-tulip-pinkDeep shrink-0"></i><span>Ngày kỷ niệm hiện chưa thiết lập — bấm nút trên ảnh bìa để tự thêm ngày và ảnh của hai đứa sau nhé.</span>';
@@ -2139,9 +2423,63 @@ create policy "Only authenticated couple access" on public.couple_spaces
         return formatDateVN(startDate);
       }
 
+      function renderBucketList() {
+        const grid = document.getElementById('bucketGrid');
+        if (!grid) return;
+        const list = (state.bucketList || []).slice().sort(function (a, b) {
+          if (Boolean(a.done) !== Boolean(b.done)) return a.done ? 1 : -1;
+          return (b.createdAt || '').localeCompare(a.createdAt || '');
+        });
+        if (list.length === 0) {
+          grid.innerHTML = '<div class="col-span-full glass-card rounded-3xl p-8 text-center space-y-2">' +
+            '<p class="font-display font-bold text-base text-cocoa">Chưa có địa điểm nào trong danh sách</p>' +
+            '<p class="text-xs text-cocoa-light">Bấm "Thêm địa điểm" để note sẵn quán cà phê, quán ăn hoặc nơi hai đứa muốn đi cùng nhau nhé 🌷</p>' +
+          '</div>';
+          return;
+        }
+        grid.innerHTML = list.map(function (item) {
+          return '<div class="glass-card rounded-3xl p-5 flex flex-col justify-between gap-3 ' + (item.done ? 'opacity-80' : '') + '">' +
+            '<div class="space-y-1.5">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<div class="flex flex-wrap items-center gap-1.5">' +
+                  '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ' + (item.done ? 'bg-tulip-mint/60 text-cocoa' : 'bg-tulip-blue/40 text-cocoa') + '">' + (item.done ? '✅ Đã đi' : '📍 Muốn đi') + '</span>' +
+                  '<span class="px-2.5 py-0.5 rounded-full bg-milk text-[11px] text-cocoa-light">' + escapeHtml(item.category || 'Địa điểm') + '</span>' +
+                '</div>' +
+                '<button type="button" data-delete-bucket="' + escapeHtml(item.id) + '" class="p-1 text-cocoa-light hover:text-rose-500" title="Xóa"><i data-lucide="trash-2" class="w-4 h-4"></i></button>' +
+              '</div>' +
+              '<h3 class="font-display font-bold text-base text-cocoa ' + (item.done ? 'line-through decoration-tulip-mintDeep' : '') + '">' + escapeHtml(item.title) + '</h3>' +
+              (item.location ? '<p class="text-xs text-cocoa-light">📍 ' + escapeHtml(item.location) + '</p>' : '') +
+              (item.note ? '<p class="text-xs text-cocoa bg-milk/70 rounded-xl p-2.5">' + escapeHtml(item.note) + '</p>' : '') +
+            '</div>' +
+            '<div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-cocoa-soft/35">' +
+              '<button type="button" data-toggle-bucket="' + escapeHtml(item.id) + '" class="px-3 py-1.5 rounded-full text-xs font-semibold transition ' + (item.done ? 'bg-milk text-cocoa hover:bg-cocoa-soft/40' : 'bg-tulip-mint/55 text-cocoa hover:bg-tulip-mint') + '">' + (item.done ? 'Mở lại' : '✓ Đã đi rồi') + '</button>' +
+              '<button type="button" data-bucket-to-album="' + escapeHtml(item.id) + '" class="px-3 py-1.5 rounded-full bg-tulip-pink/40 hover:bg-tulip-pink/75 text-xs font-bold text-cocoa transition">📸 Tạo album từ đây</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
       function renderAlbum() {
+        const subTabs = document.getElementById('albumSubTabs');
         const listView = document.getElementById('albumListView');
         const detailView = document.getElementById('albumDetailView');
+        const bucketView = document.getElementById('bucketListView');
+
+        document.querySelectorAll('.album-sub-btn').forEach(function (btn) {
+          const active = btn.dataset.albumSub === activeAlbumSubTab;
+          btn.className = 'album-sub-btn px-4 py-1.5 rounded-full text-xs sm:text-sm transition flex items-center gap-1.5 ' +
+            (active ? 'font-bold bg-cocoa text-cream shadow-sm' : 'font-semibold bg-white border border-cocoa-soft/60 text-cocoa hover:bg-milk');
+        });
+
+        if (activeAlbumSubTab === 'bucket' && !activeAlbumId) {
+          subTabs.classList.remove('hidden');
+          listView.classList.add('hidden');
+          detailView.classList.add('hidden');
+          bucketView.classList.remove('hidden');
+          renderBucketList();
+          return;
+        }
+        bucketView.classList.add('hidden');
         const albums = (state.albums || []).slice().sort(function (a, b) {
           return (b.startDate || '').localeCompare(a.startDate || '');
         });
@@ -2152,6 +2490,7 @@ create policy "Only authenticated couple access" on public.couple_spaces
         }
 
         if (currentAlbum) {
+          subTabs.classList.add('hidden');
           listView.classList.add('hidden');
           detailView.classList.remove('hidden');
 
@@ -2198,6 +2537,7 @@ create policy "Only authenticated couple access" on public.couple_spaces
         }
 
         // Show Album List View
+        subTabs.classList.remove('hidden');
         listView.classList.remove('hidden');
         detailView.classList.add('hidden');
         const albumGrid = document.getElementById('albumGrid');
@@ -2233,7 +2573,105 @@ create policy "Only authenticated couple access" on public.couple_spaces
         }).join('');
       }
 
+      function isPetalsEnabled() {
+        try {
+          const v = localStorage.getItem(PETALS_KEY);
+          return v === null ? true : v === '1';
+        } catch (e) { return true; }
+      }
+
+      function renderPetals() {
+        const layer = document.getElementById('petalsLayer');
+        if (!layer) return;
+        if (!isPetalsEnabled()) {
+          layer.innerHTML = '';
+          return;
+        }
+        const colors = ['#F7C6D9', '#FADAE6', '#C4DFF6', '#D9ECFA', '#C8E6CE'];
+        let html = '';
+        for (let i = 0; i < 14; i++) {
+          const left = ((i * 7.3) + 3) % 98;
+          const dur = 12 + (i % 5) * 2.4;
+          const delay = -(i * 1.9);
+          const size = 12 + (i % 4) * 3;
+          const color = colors[i % colors.length];
+          html += '<svg class="tulip-petal-el" style="left:' + left + '%;width:' + size + 'px;height:' + size + 'px;animation-duration:' + dur + 's;animation-delay:' + delay + 's;" viewBox="0 0 24 24" fill="none">' +
+            '<path d="M12 2 C6 7, 5 16, 12 22 C19 16, 18 7, 12 2Z" fill="' + color + '" opacity="0.82"/>' +
+          '</svg>';
+        }
+        layer.innerHTML = html;
+      }
+
+      function renderTimeCapsules() {
+        const grid = document.getElementById('capsuleGrid');
+        const badge = document.getElementById('capsuleReadyBadge');
+        if (!grid) return;
+        const todayIso = new Date().toISOString().slice(0, 10);
+        const list = (state.timeCapsules || []).slice().sort(function (a, b) {
+          return (a.unlockDate || '').localeCompare(b.unlockDate || '');
+        });
+        const anyReady = list.some(function (c) { return c.unlockDate <= todayIso && !c.opened; });
+        if (badge) badge.classList.toggle('hidden', !anyReady);
+
+        if (list.length === 0) {
+          grid.innerHTML = '<div class="col-span-full glass-card rounded-3xl p-8 text-center space-y-2">' +
+            '<p class="font-display font-bold text-base text-cocoa">Chưa có lá thư hẹn giờ nào</p>' +
+            '<p class="text-xs text-cocoa-light">Bấm "Viết thư mới" để gửi một bức thư bí mật cho ngày kỷ niệm 1 tháng, 3 tháng hoặc sinh nhật sắp tới nhé 💌</p>' +
+          '</div>';
+          return;
+        }
+
+        const todayDate = new Date(todayIso + 'T00:00:00');
+        grid.innerHTML = list.map(function (c) {
+          const unlocked = !c.unlockDate || c.unlockDate <= todayIso;
+          const uDate = c.unlockDate ? new Date(c.unlockDate + 'T00:00:00') : todayDate;
+          const remain = Math.max(0, Math.ceil((uDate - todayDate) / 86400000));
+          const recipLabel = c.recipient === 'qhcb' ? '🐻 QHCB' : (c.recipient === 'dzindzin' ? '🐰 Dzin dzin' : '🌷 Cả hai đứa');
+
+          if (!unlocked) {
+            return '<div class="glass-card rounded-3xl p-5 bg-gradient-to-br from-milk via-white to-tulip-pink/15 border border-tulip-pink/50 space-y-3">' +
+              '<div class="flex items-start justify-between gap-2">' +
+                '<span class="px-2.5 py-0.5 rounded-full bg-tulip-blue/35 text-[11px] font-bold text-cocoa">🔒 Đang niêm phong</span>' +
+                '<button type="button" data-delete-capsule="' + escapeHtml(c.id) + '" class="p-1 text-cocoa-light hover:text-rose-500" title="Xóa thư"><i data-lucide="trash-2" class="w-4 h-4"></i></button>' +
+              '</div>' +
+              '<div>' +
+                '<h3 class="font-display font-bold text-base text-cocoa">' + escapeHtml(c.title) + '</h3>' +
+                '<p class="text-xs text-cocoa-light mt-1">Từ ' + escapeHtml(authorLabel(c.author)) + ' gửi ' + recipLabel + '</p>' +
+              '</div>' +
+              '<div class="p-3 rounded-2xl bg-milk/85 text-xs text-cocoa-light text-center font-medium">' +
+                'Mở khóa vào ngày <strong class="text-cocoa">' + escapeHtml(formatDateVN(c.unlockDate)) + '</strong> (còn ' + remain + ' ngày nữa)' +
+              '</div>' +
+            '</div>';
+          }
+
+          return '<div class="glass-card rounded-3xl p-5 bg-gradient-to-br from-tulip-pink/25 via-white to-tulip-mint/20 border-2 border-tulip-pink/60 space-y-3">' +
+            '<div class="flex items-start justify-between gap-2">' +
+              '<span class="px-2.5 py-0.5 rounded-full bg-tulip-mint/60 text-[11px] font-bold text-cocoa">' + (c.opened ? '💌 Đã mở đọc' : '✨ Đã đến ngày mở!') + '</span>' +
+              '<button type="button" data-delete-capsule="' + escapeHtml(c.id) + '" class="p-1 text-cocoa-light hover:text-rose-500" title="Xóa thư"><i data-lucide="trash-2" class="w-4 h-4"></i></button>' +
+            '</div>' +
+            '<div>' +
+              '<h3 class="font-display font-bold text-base text-cocoa">' + escapeHtml(c.title) + '</h3>' +
+              '<p class="text-xs text-cocoa-light mt-1">Từ ' + escapeHtml(authorLabel(c.author)) + ' gửi ' + recipLabel + ' · Mở từ ' + escapeHtml(formatDateVN(c.unlockDate)) + '</p>' +
+            '</div>' +
+            '<button type="button" data-open-capsule="' + escapeHtml(c.id) + '" class="w-full py-2 rounded-full bg-tulip-pinkDeep hover:opacity-95 text-white text-xs font-bold shadow transition">' + (c.opened ? 'Đọc lại lá thư' : '💌 Mở thư ngay!') + '</button>' +
+          '</div>';
+        }).join('');
+      }
+
       function renderMilestones() {
+        const tlView = document.getElementById('msTimelineView');
+        const capView = document.getElementById('msCapsuleView');
+        document.querySelectorAll('.ms-sub-btn').forEach(function (btn) {
+          const active = btn.dataset.msSub === activeMsSubTab;
+          btn.className = 'ms-sub-btn relative px-4 py-1.5 rounded-full text-xs sm:text-sm transition flex items-center gap-1.5 ' +
+            (active ? 'font-bold bg-cocoa text-cream shadow-sm' : 'font-semibold bg-white border border-cocoa-soft/60 text-cocoa hover:bg-milk');
+        });
+        if (tlView && capView) {
+          tlView.classList.toggle('hidden', activeMsSubTab !== 'timeline');
+          capView.classList.toggle('hidden', activeMsSubTab !== 'capsule');
+        }
+        renderTimeCapsules();
+        if (activeMsSubTab === 'capsule') return;
         const wrap = document.getElementById('milestonesTimeline');
         const sorted = state.milestones.slice().sort(function (a, b) {
           return (b.date || '').localeCompare(a.date || '');
@@ -2259,7 +2697,7 @@ create policy "Only authenticated couple access" on public.couple_spaces
                 '</div>' +
               '</div>' +
               (m.description ? '<p class="text-sm text-cocoa-light leading-relaxed">' + escapeHtml(m.description) + '</p>' : '') +
-              (m.image ? '<div class="rounded-2xl overflow-hidden bg-milk/60 border border-cocoa-soft/40 p-2 flex justify-center"><img src="' + m.image + '" alt="' + escapeHtml(m.title) + '" class="max-w-full max-h-[420px] w-auto h-auto object-contain rounded-xl shadow-sm" /></div>' : '') +
+              (m.image ? '<div class="rounded-2xl overflow-hidden bg-milk/60 border border-cocoa-soft/40 p-2 flex justify-center"><button type="button" data-zoom-milestone="' + escapeHtml(m.id) + '" class="group relative max-w-full cursor-zoom-in" title="Bấm để phóng to"><img src="' + m.image + '" alt="' + escapeHtml(m.title) + '" class="max-w-full max-h-[420px] w-auto h-auto object-contain rounded-xl shadow-sm" /><span class="absolute bottom-2 right-2 px-2 py-1 rounded-full bg-black/55 text-white text-[10px] font-semibold opacity-0 group-hover:opacity-100 transition">🔍 Phóng to</span></button></div>' : '') +
             '</div>' +
           '</div>';
         }).join('');
@@ -2367,6 +2805,7 @@ create policy "Only authenticated couple access" on public.couple_spaces
         renderWishes();
         renderPreferences();
         renderChatPicker();
+        updateUnreadDots();
         if (window.lucide) lucide.createIcons();
       }
 
@@ -2434,8 +2873,10 @@ create policy "Only authenticated couple access" on public.couple_spaces
       function openLightbox(albumId, photoId) {
         const alb = (state.albums || []).find(function (a) { return a.id === albumId; });
         if (!alb) return;
-        const photo = (alb.photos || []).find(function (p) { return p.id === photoId; });
-        if (!photo) return;
+        const photos = alb.photos || [];
+        const idx = photos.findIndex(function (p) { return p.id === photoId; });
+        if (idx === -1) return;
+        const photo = photos[idx];
         activeLightboxAlbumId = albumId;
         activeLightboxPhotoId = photoId;
         document.getElementById('lightboxImg').src = photo.image;
@@ -2446,6 +2887,44 @@ create policy "Only authenticated couple access" on public.couple_spaces
         document.getElementById('lightboxAuthor').textContent = 'Đăng bởi ' + authorLabel(photo.author);
         document.getElementById('lightboxCaptionView').classList.remove('hidden');
         document.getElementById('lightboxEditForm').classList.add('hidden');
+        document.getElementById('lightboxActionsBar').classList.remove('hidden');
+
+        const showNav = photos.length > 1;
+        document.getElementById('lightboxPrevBtn').classList.toggle('hidden', !showNav);
+        document.getElementById('lightboxNextBtn').classList.toggle('hidden', !showNav);
+        const counter = document.getElementById('lightboxCounter');
+        counter.textContent = (idx + 1) + ' / ' + photos.length;
+        counter.classList.toggle('hidden', !showNav);
+        openModal('lightboxModal');
+      }
+
+      function stepLightbox(delta) {
+        if (!activeLightboxAlbumId || !activeLightboxPhotoId) return;
+        const alb = (state.albums || []).find(function (a) { return a.id === activeLightboxAlbumId; });
+        if (!alb || !Array.isArray(alb.photos) || alb.photos.length <= 1) return;
+        const idx = alb.photos.findIndex(function (p) { return p.id === activeLightboxPhotoId; });
+        if (idx === -1) return;
+        const nextIdx = (idx + delta + alb.photos.length) % alb.photos.length;
+        openLightbox(alb.id, alb.photos[nextIdx].id);
+      }
+
+      function openMilestoneLightbox(milestoneId) {
+        const m = (state.milestones || []).find(function (item) { return item.id === milestoneId; });
+        if (!m || !m.image) return;
+        activeLightboxAlbumId = null;
+        activeLightboxPhotoId = null;
+        document.getElementById('lightboxImg').src = m.image;
+        document.getElementById('lightboxTripBadge').textContent = (m.icon || '🌷') + ' ' + (m.title || 'Mốc kỷ niệm');
+        document.getElementById('lightboxDate').textContent = formatDateVN(m.date);
+        document.getElementById('lightboxLocation').textContent = '';
+        document.getElementById('lightboxCaption').textContent = m.description || '';
+        document.getElementById('lightboxAuthor').textContent = 'Ảnh từ Mốc kỷ niệm';
+        document.getElementById('lightboxCaptionView').classList.remove('hidden');
+        document.getElementById('lightboxEditForm').classList.add('hidden');
+        document.getElementById('lightboxActionsBar').classList.add('hidden');
+        document.getElementById('lightboxPrevBtn').classList.add('hidden');
+        document.getElementById('lightboxNextBtn').classList.add('hidden');
+        document.getElementById('lightboxCounter').classList.add('hidden');
         openModal('lightboxModal');
       }
 
@@ -2702,6 +3181,7 @@ create policy "Only authenticated couple access" on public.couple_spaces
         // Anniversary Modal
         document.getElementById('editAnnivBtn').addEventListener('click', function () {
           document.getElementById('annivDateInput').value = state.anniversaryDate || '';
+          document.getElementById('officialDateInput').value = state.officialDate || '';
           document.getElementById('annivTitleInput').value = state.anniversaryTitle || '';
           document.getElementById('annivCoverInput').value = '';
           openModal('annivModal');
@@ -2716,6 +3196,7 @@ create policy "Only authenticated couple access" on public.couple_spaces
         document.getElementById('annivForm').addEventListener('submit', async function (e) {
           e.preventDefault();
           state.anniversaryDate = document.getElementById('annivDateInput').value;
+          state.officialDate = document.getElementById('officialDateInput').value;
           state.anniversaryTitle = document.getElementById('annivTitleInput').value.trim() || 'Vườn Tulip của QHCB & Dzin dzin';
           const fileInput = document.getElementById('annivCoverInput');
           if (fileInput.files && fileInput.files[0]) {
@@ -2845,15 +3326,39 @@ create policy "Only authenticated couple access" on public.couple_spaces
           showToast('Đã gửi lời nhắn 💌');
         });
 
-        document.getElementById('dailyNotesList').addEventListener('click', function (e) {
-          const delBtn = e.target.closest('[data-delete-note]');
-          if (!delBtn) return;
-          const id = delBtn.dataset.deleteNote;
-          askConfirm('Xóa lời nhắn này?', async function () {
-            state.dailyNotes = (state.dailyNotes || []).filter(function (n) { return n.id !== id; });
+        document.getElementById('dailyNotesList').addEventListener('click', async function (e) {
+          const reactPickBtn = e.target.closest('[data-react-note]');
+          if (reactPickBtn) {
+            const noteId = reactPickBtn.dataset.reactNote;
+            const em = reactPickBtn.dataset.reactEmoji;
+            const target = (state.dailyNotes || []).find(function (n) { return n.id === noteId; });
+            if (!target) return;
+            if (!target.reactions || typeof target.reactions !== 'object') target.reactions = {};
+            if (target.reactions[activeRole] === em) {
+              delete target.reactions[activeRole];
+            } else {
+              target.reactions[activeRole] = em;
+            }
+            openReactionNoteId = null;
             await commitState();
-            showToast('Đã xóa lời nhắn');
-          });
+            return;
+          }
+          const delBtn = e.target.closest('[data-delete-note]');
+          if (delBtn) {
+            const id = delBtn.dataset.deleteNote;
+            askConfirm('Xóa lời nhắn này?', async function () {
+              state.dailyNotes = (state.dailyNotes || []).filter(function (n) { return n.id !== id; });
+              await commitState();
+              showToast('Đã xóa lời nhắn');
+            });
+            return;
+          }
+          const toggleReactBtn = e.target.closest('[data-toggle-react]');
+          if (toggleReactBtn) {
+            const id = toggleReactBtn.dataset.toggleReact;
+            openReactionNoteId = openReactionNoteId === id ? null : id;
+            renderDailyNotes();
+          }
         });
 
         // Rich-text toolbars for Album Feelings (Bold, Italic, Underline, List, Align, Color, Emoji)
@@ -3192,7 +3697,100 @@ create policy "Only authenticated couple access" on public.couple_spaces
           showToast('Đã lưu mốc kỷ niệm 🌷');
         });
 
+        // Lightbox prev/next buttons, keyboard arrows, and touch swipe
+        document.getElementById('lightboxPrevBtn').addEventListener('click', function () { stepLightbox(-1); });
+        document.getElementById('lightboxNextBtn').addEventListener('click', function () { stepLightbox(1); });
+        document.addEventListener('keydown', function (e) {
+          const lb = document.getElementById('lightboxModal');
+          if (lb.classList.contains('hidden')) return;
+          if (e.key === 'ArrowLeft') stepLightbox(-1);
+          else if (e.key === 'ArrowRight') stepLightbox(1);
+          else if (e.key === 'Escape') closeAllModals();
+        });
+        let lbTouchStartX = 0;
+        const lbStage = document.getElementById('lightboxStage');
+        lbStage.addEventListener('touchstart', function (e) {
+          if (e.touches && e.touches[0]) lbTouchStartX = e.touches[0].clientX;
+        }, { passive: true });
+        lbStage.addEventListener('touchend', function (e) {
+          if (!e.changedTouches || !e.changedTouches[0]) return;
+          const dx = e.changedTouches[0].clientX - lbTouchStartX;
+          if (Math.abs(dx) > 45) stepLightbox(dx > 0 ? -1 : 1);
+        }, { passive: true });
+
+        // Album sub-tabs & Bucket list events
+        document.getElementById('albumSubTabs').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-album-sub]');
+          if (!btn) return;
+          activeAlbumSubTab = btn.dataset.albumSub;
+          activeAlbumId = null;
+          renderAlbum();
+          if (window.lucide) lucide.createIcons();
+        });
+        document.getElementById('openAddBucketBtn').addEventListener('click', function () {
+          document.getElementById('bucketForm').reset();
+          openModal('bucketModal');
+        });
+        document.getElementById('bucketForm').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          const title = document.getElementById('bucketTitleInput').value.trim();
+          if (!title) return;
+          if (!Array.isArray(state.bucketList)) state.bucketList = [];
+          state.bucketList.unshift({
+            id: 'bk-' + Date.now(),
+            title: title,
+            category: document.getElementById('bucketCategoryInput').value,
+            location: document.getElementById('bucketLocationInput').value.trim(),
+            note: document.getElementById('bucketNoteInput').value.trim(),
+            done: false,
+            createdBy: activeRole,
+            createdAt: new Date().toISOString().slice(0, 10)
+          });
+          await commitState();
+          closeAllModals();
+          showToast('Đã lưu vào danh sách Muốn đi 📍');
+        });
+        document.getElementById('bucketGrid').addEventListener('click', async function (e) {
+          const toggleBtn = e.target.closest('[data-toggle-bucket]');
+          if (toggleBtn) {
+            const item = (state.bucketList || []).find(function (x) { return x.id === toggleBtn.dataset.toggleBucket; });
+            if (!item) return;
+            item.done = !item.done;
+            await commitState();
+            if (item.done) firePastelConfetti();
+            showToast(item.done ? 'Yay! Đã đi được thêm 1 nơi cùng nhau 🌷' : 'Đã mở lại địa điểm');
+            return;
+          }
+          const delBtn = e.target.closest('[data-delete-bucket]');
+          if (delBtn) {
+            const id = delBtn.dataset.deleteBucket;
+            askConfirm('Xóa địa điểm này khỏi danh sách?', async function () {
+              state.bucketList = (state.bucketList || []).filter(function (x) { return x.id !== id; });
+              await commitState();
+              showToast('Đã xóa địa điểm');
+            });
+            return;
+          }
+          const toAlbBtn = e.target.closest('[data-bucket-to-album]');
+          if (toAlbBtn) {
+            const item = (state.bucketList || []).find(function (x) { return x.id === toAlbBtn.dataset.bucketToAlbum; });
+            if (!item) return;
+            activeAlbumSubTab = 'albums';
+            activeAlbumId = null;
+            renderAlbum();
+            openAlbumModal(null);
+            document.getElementById('albumTitleInput').value = item.title || '';
+            document.getElementById('albumLocationInput').value = item.location || '';
+            showToast('Điền thêm cảm nhận và chọn ảnh cho album nhé 📸');
+          }
+        });
+
         document.getElementById('milestonesTimeline').addEventListener('click', function (e) {
+          const zoomBtn = e.target.closest('[data-zoom-milestone]');
+          if (zoomBtn) {
+            openMilestoneLightbox(zoomBtn.dataset.zoomMilestone);
+            return;
+          }
           const editBtn = e.target.closest('[data-edit-milestone]');
           if (editBtn) {
             openMilestoneModal(editBtn.dataset.editMilestone);
@@ -3395,7 +3993,83 @@ create policy "Only authenticated couple access" on public.couple_spaces
         });
 
         // Settings / PIN Modal
+        document.getElementById('petalsEnabledToggle').addEventListener('change', function (e) {
+          try { localStorage.setItem(PETALS_KEY, e.target.checked ? '1' : '0'); } catch (err) {}
+          renderPetals();
+        });
+
+        document.getElementById('msSubTabs').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-ms-sub]');
+          if (!btn) return;
+          activeMsSubTab = btn.dataset.msSub;
+          renderMilestones();
+          if (window.lucide) lucide.createIcons();
+        });
+
+        document.getElementById('openAddCapsuleBtn').addEventListener('click', function () {
+          document.getElementById('capsuleForm').reset();
+          const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+          document.getElementById('capsuleUnlockDateInput').value = tomorrow;
+          openModal('capsuleModal');
+        });
+
+        document.getElementById('capsuleForm').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          const title = document.getElementById('capsuleTitleInput').value.trim();
+          const unlockDate = document.getElementById('capsuleUnlockDateInput').value;
+          const body = document.getElementById('capsuleBodyInput').value.trim();
+          if (!title || !unlockDate || !body) return;
+          if (!Array.isArray(state.timeCapsules)) state.timeCapsules = [];
+          state.timeCapsules.push({
+            id: 'tc-' + Date.now(),
+            title: title,
+            body: body,
+            author: activeRole,
+            recipient: document.getElementById('capsuleRecipientInput').value,
+            unlockDate: unlockDate,
+            createdAt: new Date().toISOString().slice(0, 10),
+            opened: false
+          });
+          await commitState();
+          closeAllModals();
+          showToast('Đã niêm phong lá thư gửi tương lai 💌');
+        });
+
+        document.getElementById('capsuleGrid').addEventListener('click', async function (e) {
+          const delBtn = e.target.closest('[data-delete-capsule]');
+          if (delBtn) {
+            const id = delBtn.dataset.deleteCapsule;
+            askConfirm('Xóa lá thư này?', async function () {
+              state.timeCapsules = (state.timeCapsules || []).filter(function (c) { return c.id !== id; });
+              await commitState();
+              showToast('Đã xóa lá thư');
+            });
+            return;
+          }
+          const openBtn = e.target.closest('[data-open-capsule]');
+          if (openBtn) {
+            const c = (state.timeCapsules || []).find(function (x) { return x.id === openBtn.dataset.openCapsule; });
+            if (!c) return;
+            const todayIso = new Date().toISOString().slice(0, 10);
+            if (c.unlockDate && c.unlockDate > todayIso) {
+              showToast('Chưa đến ngày mở thư đâu nhé 🔒');
+              return;
+            }
+            const firstOpen = !c.opened;
+            document.getElementById('capsuleReadTitle').textContent = c.title;
+            document.getElementById('capsuleReadMeta').textContent = 'Viết bởi ' + authorLabel(c.author) + ' ngày ' + formatDateVN(c.createdAt);
+            document.getElementById('capsuleReadBody').textContent = c.body;
+            openModal('capsuleReadModal');
+            if (firstOpen) {
+              c.opened = true;
+              firePastelConfetti();
+              await commitState();
+            }
+          }
+        });
+
         document.getElementById('openSettingsBtn').addEventListener('click', function () {
+          document.getElementById('petalsEnabledToggle').checked = isPetalsEnabled();
           document.getElementById('pinEnabledToggle').checked = Boolean(state.pinEnabled);
           document.getElementById('pinCodeInput').value = state.pinCode || '1234';
           openModal('settingsModal');
@@ -3443,6 +4117,7 @@ create policy "Only authenticated couple access" on public.couple_spaces
         loadSyncConfig();
         await loadStateLocal();
         bindEvents();
+        renderPetals();
         switchTab('home');
         renderAll();
 
